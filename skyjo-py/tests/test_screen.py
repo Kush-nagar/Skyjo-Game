@@ -1,0 +1,122 @@
+"""Plays the real screen without a window: clicks and drags go through the same code as the mouse."""
+import os
+import unittest
+
+os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
+os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
+
+import pygame
+
+from main import BUTTON, DISCARD, DRAW, HELD, SCORES, App, H, W
+from rules import DRAWN, FLIP, GAME_OVER, ROUND_OVER, SETUP, TURN
+
+EMPTY_TABLE = (560, 860)
+
+
+class Screen(unittest.TestCase):
+    def app(self, *seats, size=(1600, 900)):
+        a = App(seats, seed=3, size=size)
+        a.draw()
+        return a
+
+    def mouse(self, a, kind, pos):
+        a.fit()
+        real = pos[0] * a.scale + a.offset[0], pos[1] * a.scale + a.offset[1]
+        a.handle(pygame.event.Event(kind, button=1, pos=real))
+        a.draw()
+
+    def drag(self, a, start, end):
+        self.mouse(a, pygame.MOUSEBUTTONDOWN, start)
+        self.mouse(a, pygame.MOUSEBUTTONUP, end)
+
+    def click(self, a, pos):
+        self.drag(a, pos, pos)
+
+    def ready(self, *seats, size=(1600, 900)):
+        """A game where the big board belongs to the player whose turn it is."""
+        a = self.app(*seats, size=size)
+        while a.game.phase == SETUP:
+            if a.handover:
+                self.click(a, BUTTON.center)
+            i = next(i for i, c in enumerate(a.game.players[a.game.current].grid) if not c.up)
+            self.click(a, a.cells(a.viewer)[i].center)
+        if a.handover:
+            self.click(a, BUTTON.center)
+        return a
+
+    def test_draw_and_drag_at_several_window_sizes(self):
+        for size in ((1600, 900), (1280, 720), (1000, 900)):
+            with self.subTest(size=size):
+                a = self.ready("person", "person", size=size)
+                me = a.viewer
+                self.click(a, DRAW.center)
+                self.assertEqual(a.game.phase, DRAWN)
+                card = a.game.held
+                self.drag(a, HELD.center, EMPTY_TABLE)  # a missed drop keeps the card
+                self.assertEqual((a.game.phase, a.game.held), (DRAWN, card))
+                self.drag(a, HELD.center, a.cells(me)[4].center)
+                self.assertEqual(a.game.players[me].grid[4].value, card)
+                self.assertTrue(a.handover)
+
+    def test_throw_away_then_flip(self):
+        a = self.ready("person", "person")
+        me = a.viewer
+        self.click(a, DRAW.center)
+        self.drag(a, HELD.center, DISCARD.center)
+        self.assertEqual(a.game.phase, FLIP)
+        i = next(i for i, c in enumerate(a.game.players[me].grid) if not c.up)
+        self.click(a, a.cells(me)[i].center)
+        self.assertTrue(a.game.players[me].grid[i].up)
+
+    def test_clicking_or_dropping_the_discard_changes_nothing(self):
+        # Java bugs: a click gave a free flip, and a card dropped on the table vanished.
+        a = self.ready("person", "person")
+        pile = list(a.game.discard_pile)
+        for end in (DISCARD.center, EMPTY_TABLE, DRAW.center):
+            self.drag(a, DISCARD.center, end)
+            self.assertEqual((a.game.phase, a.game.discard_pile), (TURN, pile))
+
+    def test_drag_discard_onto_a_card(self):
+        a = self.ready("person", "person")
+        me, card = a.viewer, a.game.discard_pile[-1]
+        self.drag(a, DISCARD.center, a.cells(me)[7].center)
+        self.assertEqual(a.game.players[me].grid[7].value, card)
+
+    def test_people_cannot_move_for_the_computer_and_computers_are_paced(self):
+        a = self.app("hard", "person")
+        self.assertEqual(a.game.current, 0)
+        for pos in (DRAW.center, a.cells(0)[0].center, a.cells(1)[0].center):
+            self.click(a, pos)
+        a.update(500)
+        self.assertEqual(sum(c.up for p in a.game.players for c in p.grid), 0)
+        a.update(1000)
+        self.assertEqual(sum(c.up for p in a.game.players for c in p.grid), 1)
+
+    def test_whole_computer_game_on_screen(self):
+        a = self.app(*["easy", "medium", "hard"] * 2)
+        rounds = 0
+        while a.game.phase != GAME_OVER:
+            a.update(10_000)
+            if a.game.phase == ROUND_OVER:
+                a.draw()
+                self.click(a, BUTTON.center)
+                rounds += 1
+                self.click(a, a.buttons[-1][0].center)
+                self.assertEqual(a.game.round, rounds + 1)
+        a.draw()
+        self.click(a, BUTTON.center)
+        self.click(a, a.buttons[-1][0].center)
+        self.assertIsNone(a.game)
+
+    def test_boards_never_overlap(self):
+        for n in range(2, 9):
+            a = self.app("person", *["easy"] * (n - 1))
+            boards = [a.cells(i)[0].unionall(a.cells(i)).inflate(20, 20) for i in range(n)]
+            boards += [pygame.Rect(580, 440, 520, 270), SCORES]
+            for i, r in enumerate(boards):
+                self.assertTrue(pygame.Rect(0, 0, W, H).contains(r), (n, i))
+                self.assertEqual(r.collidelistall(boards), [i], (n, i))
+
+
+if __name__ == "__main__":
+    unittest.main()
