@@ -75,6 +75,7 @@ Every file is a mix; these are the recordings in it.
 (github.com/sfzinstruments/jlearman.jRhodes3d), CC BY 4.0, mixed and edited. Card sounds by Kenney. Other instruments by
 Versilian Studios and Karoryfer Samples." The CC0 sources don't ask for credit. The piano's author allows any use in music,
 but it is also heard in button sounds, so naming them keeps the game clearly within the licence.
+The link says jRhodes3**d** on purpose: that is the address the licence of jRhodes3c asks for.
 
 ## Checked by measurement, 2026-12-23
 
