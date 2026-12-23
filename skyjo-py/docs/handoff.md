@@ -6,12 +6,9 @@ Written 2026-12-23 for whoever continues this, person or AI session. Read this f
 
 ## Where it stands
 
-**Step 1, a playable game, is done.** 2 to 8 seats, each a person or an easy, medium or hard computer player; full
-rules, scoring over several rounds, drag and drop, a player setup screen and a results screen.
-
-**The user is playing it now. Do not start the visual work until they say it plays well.** Fix what they report first.
-
-It is on local `main` and has not been pushed. The Java version (`src/`, `bin/`, the jars) is left as it was.
+**The whole game is built (2026-12-23):** main menu, player setup, how to play, settings, credits, the table for 2 to 8
+players, round results, winner, pause; animations, music and effects. It is on local `main`, not pushed. The Java version
+(`src/`, `bin/`, the jars) is left as it was. Next: the user plays it and reports; after that a Windows .exe (see the end).
 
 ## Run and test
 
@@ -26,10 +23,27 @@ The tests take about 15 seconds and open no window. They are the project check a
 |---|---|
 | `rules.py` | The whole game, no graphics. Refuses illegal moves with `IllegalMove`. |
 | `ai.py` | Computer players. They get only a `View`: what the player whose turn it is can see. |
-| `main.py` | Draws the game and turns clicks into moves. Everything is placed on a 1600x900 canvas and scaled to the window. |
+| `main.py` | The window, the stack of screens, mouse and keyboard, the main loop. |
+| `table.py` | The game table: animations, clicking, dragging, messages. |
+| `screens.py` | Every other screen. |
+| `ui.py` | Draws the art in `assets/final/` on a 1600x900 canvas scaled to the window; buttons, sliders, text. |
+| `audio.py` | Music and effects. Volumes per sound are in `GAIN`, `DUCK` and `LATER` at the top. |
+| `settings.py` | What is remembered, in `%APPDATA%/Skyjo/settings.json`. |
 | `tests/` | `test_rules.py`, `test_ai.py`, and `test_screen.py`, which clicks through the real screen without a window. |
 
-`Game.events` lists what happened in the round. The screen reads it for its message line; animations can use it too.
+How the pieces fit:
+
+- `Game` changes at once. `Table.shown` is what the player sees. `Table.animate()` turns new `Game.events` into a list of
+  timed animations; each changes `shown` when it starts or ends. When nothing moves, `shown` must equal the game: the tests
+  check this after every move, also after random clicking.
+- Clicking or dragging the discard doesn't tell the game yet (`Table.lifted`), because the rules forbid giving it back. The
+  game's `take` and `swap` happen together when the card is placed. Until then Esc or the discard pile puts it back.
+- During somebody else's animation clicks do nothing; during your own it jumps to the end and then does what you clicked.
+  A click skips the deal and the final reveal.
+- For 250 ms after every change of screen, presses are ignored, so a double click can't hit what appears under the mouse.
+- With 2 to 4 seats the person to move gets the big board, after an "I'm ready" button if several people play. With 5 to 8
+  all boards stay where they are.
+- To swap a sound, replace the file under the same name in `assets/audio/` and update `audio.json` (a test compares them).
 
 ## Decisions the user made
 
@@ -83,9 +97,6 @@ into mouse events. This was read in its source, not tried on a touchscreen.
 
 ## Known problems
 
-Missing on purpose until the visual stage: animations, sound, a how-to-play screen, and a way back to the menu during a
-game. The cards are the original photographed images, about 103x166 pixels, and show the publisher's Skyjo design.
-
 Small things still open:
 
 - Hard slightly overrates a pair of negative cards beside a hidden one: a third match would clear the column and lose
@@ -100,23 +111,21 @@ Limits of the testing:
 - Computer players were tested mostly with 2 players. With 8, hard is only slightly better than medium.
 - Tests marked "Java bug" cover bugs found in the Java version.
 
-## Plan for the visual work
+- Nobody has listened to the music and effects yet; they were only measured.
+- A game can't be saved: leaving it loses the scores. The game asks first.
+- One of three speed measurements in a real window gave 37 frames a second instead of 60, on every screen alike. The cause was
+  not found; perhaps the window was in the background, where Windows slows timers down. It did not happen again.
 
-Start only after the user says the game plays well.
+## Checks of the finished game, 2026-12-23
 
-**Final look, 2026-12-23:** the user chose a mix of both styles and gave a free hand. The finished art is in `assets/final/`;
-`style-guide.md` says how to use it, `mockups/` shows the goal. Step 1 is done; step 2 is next.
+- Speed at 1920x1080 with 8 players, real window: 60 frames a second (limit 60); drawing a table frame takes about 4 ms of the 16
+  available. In full screen at 2560x1600 about 7 ms, menu 13, winner 11.
+- Memory: about 175 MB, no growth between rounds 3 and 5 of continuous 8-player play.
+- Sound: the mixed output of dealing with 8 players, fast computer play, and a round end with columns cleared was recorded
+  at full volume: loudest peak -3 dB, nothing clipped.
+- Not tested: a touchscreen, a real mouse in a human hand, two monitors, Linux or a Mac.
 
-1. **Two styles first.** Show 2 different visual styles as screenshots of the real game table and let the user pick.
-2. **Then build the chosen one:**
-   - original, sharp card art
-   - smooth dealing, flipping and dragging
-   - column-clear and round-end effects
-   - sound with a mute button
-   - a main menu, player setup and a how-to-play screen
-   - an animated scoreboard
-3. **Readable everywhere:** easy to read with 8 players, at laptop size and full screen.
-4. **Check by looking:** run the game and look at screenshots, not just the tests.
-5. **Then a Windows .exe** to share with friends (step 3 of the original plan), built with PyInstaller and tried outside
-   the project folder. Windows may warn about unsigned programs. The Skyjo name and card design belong to the publisher,
-   so use original art, and a different name if it is shared publicly.
+## Next: a Windows .exe
+
+Step 3 of the original plan: build it with PyInstaller and try it outside the project folder. Windows may warn about
+unsigned programs. The name Skyjo belongs to its publisher: use a different name if the game is shared publicly.
