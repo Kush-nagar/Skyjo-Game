@@ -242,7 +242,7 @@ class Options(Screen):
             volume = getattr(s, level) if getattr(s, on) else 0
             ui.slider(level, volume / 100, (x + 260, y - 24, 250, 48), lambda v, a=on, b=level: self.volume(a, b, v))
             ui.text(f"{volume}%", 22, MUTED, (x + 588, y), "midright", "Medium")
-            ui.toggle(on, getattr(s, on), right - 74, y - 19, lambda a=on: self.flip(a))
+            ui.toggle(on, getattr(s, on), right - 74, y - 19, lambda a=level: app.mute(a))
         y = row(2, "Computer speed")
         ui.choice([(("speed", v), v, v.capitalize()) for v in ("slow", "normal", "fast")], s.speed,
                   (right - 420, y - 26, 420, 52), lambda v: self.set("speed", v))
@@ -259,7 +259,6 @@ class Options(Screen):
 
     def flip(self, key):
         self.set(key, not getattr(self.app.settings, key))
-        self.app.audio.volumes()
 
     def volume(self, on, level, value):
         s = self.app.settings
@@ -525,10 +524,6 @@ class Results(Screen):
             ui.button("See the winner", (r.right - 460, y, 400, 72), lambda: self.app.winner(t), "gold", 32)
         else:
             ui.button(f"Start round {g.round + 1}", (r.right - 460, y, 400, 72), self.next, "gold", 32)
-
-    def back(self):
-        self.table.results_open = False
-        self.app.pop()
 
     def next(self):
         self.app.pop()

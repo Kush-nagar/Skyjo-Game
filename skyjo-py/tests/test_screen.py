@@ -232,6 +232,21 @@ class Screen(unittest.TestCase):
             a.draw()
             self.assertEqual((t.game.phase, t.game.held, t.drag.moved, a.top), (DRAWN, card, True, t))
 
+    def test_enter_during_a_drag_is_ignored(self):
+        a = self.ready("person", "person")
+        g, me = a.table.game, a.table.game.current
+        self.click(a, self.at(a, "draw"))
+        self.settle(a)
+        card = g.held
+        self.mouse(a, pygame.MOUSEBUTTONDOWN, self.at(a, "held"))
+        self.mouse(a, pygame.MOUSEMOTION, EMPTY_TABLE)
+        a.draw()
+        a.ui.focus = ("card", "discard")
+        self.key(a, pygame.K_RETURN)
+        self.assertEqual(g.phase, DRAWN)
+        self.mouse(a, pygame.MOUSEBUTTONUP, self.at(a, (me, 4)))
+        self.assertEqual(g.players[me].grid[4].value, card)
+
     def test_losing_the_mouse_or_a_dialog_during_a_drag_gives_the_card_back(self):
         a = self.ready("person", "person")
         for start in ("discard", "draw"):
@@ -393,6 +408,7 @@ class Screen(unittest.TestCase):
             a.draw()
             self.key(a, pygame.K_LEFT)
             old = Settings.load(a.settings.path)
+            self.assertEqual((old.music_on, old.music), (True, 50))
             self.assertEqual((old.music_on, old.effects, old.speed, old.less_motion), (True, 75, "fast", True))
             self.assertIsInstance(a.top, Options)
 
@@ -488,6 +504,10 @@ class Screen(unittest.TestCase):
                     self.mouse(a, pygame.MOUSEBUTTONDOWN, where())
                     for _ in range(rng.randrange(4)):
                         self.mouse(a, pygame.MOUSEMOTION, where())
+                        if rng.random() < 0.3:
+                            a.draw()
+                            self.key(a, pygame.K_TAB)
+                            self.key(a, pygame.K_RETURN)
                         a.update(rng.randrange(60))
                     self.mouse(a, pygame.MOUSEBUTTONUP, where())
                 elif what < 0.72:

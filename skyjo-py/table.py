@@ -61,8 +61,6 @@ class Shown:
 
 
 class Table:
-    scene = "table"
-
     def __init__(self, app, seats, rng=None):
         self.app, self.seats = app, seats
         self.rng = rng or random.Random()
@@ -82,7 +80,7 @@ class Table:
         self.drag = None
         self.lifted = False       # the discard is already in hand or on the pointer, though the game doesn't know yet
         self.picked_at = 0
-        self.handover = self.done = self.results_open = False
+        self.handover = self.done = False
         self.wait = 0
         self.hint, self.hint_until = "", 0
         self.lift = {}            # hovered place -> 0 to 1
@@ -444,7 +442,6 @@ class Table:
         self.show_results()
 
     def show_results(self):
-        self.results_open = True
         self.app.show_results(self)
 
     # --- what happens over time ---
@@ -536,6 +533,8 @@ class Table:
 
     def act(self, spot, at=None):
         """A person presses on a place. at is the canvas position, or None for the keyboard."""
+        if self.drag:       # Enter while the mouse holds a card
+            return
         g, s, phase = self.game, self.shown, self.phase
         me = g.current
         cell = spot[1] if isinstance(spot, tuple) and spot[0] == me else None
@@ -702,7 +701,8 @@ class Table:
             self.draw_seat(who, targets)
         self.draw_arrow()
         self.draw_piles(targets)
-        self.draw_message()
+        if not self.done:
+            self.draw_message()
         self.draw_icons()
         if self.rotates:
             self.draw_scores()
@@ -715,8 +715,8 @@ class Table:
         if self.handover:
             self.draw_handover()
         elif self.done:
-            x = (800, 385) if self.rotates else (800, 444)
-            ui.button("Show the scores", (x[0] - 150, x[1] - 34, 300, 68), self.show_results, "gold", 28)
+            x, y = (304, 469) if self.rotates else (297, 444)     # in place of the message
+            ui.button("Show the scores", (x - 160, y - 38, 320, 76), self.show_results, "gold", 28)
         else:
             for t in targets:       # for playing with the keyboard
                 r = self.rect(t)
@@ -828,8 +828,6 @@ class Table:
         you = who == "You"
         if s.phase == "deal":
             return f"Round {g.round}", "Dealing the cards", ""
-        if self.done:
-            return f"Round {g.round} is over", "All cards are shown", s.news
         if s.phase in (ROUND_OVER, GAME_OVER):
             return f"Round {g.round} is over", s.news, ""
         title = "Your turn" if you else f"{who}'s turn"
