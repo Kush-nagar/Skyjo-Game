@@ -1,6 +1,6 @@
 # Sound: what to play when
 
-44 files, 10 MB, all OGG Vorbis, 44.1 kHz stereo. The game does not use them yet. `audio.json` lists every file with its
+44 files, 10 MB, all OGG Vorbis, 44.1 kHz stereo. `../../audio.py` plays them. `audio.json` lists every file with its
 purpose, exact length and level.
 
 **Nobody has listened to these by ear yet.** They were composed and checked by measurement only. Listen before shipping.

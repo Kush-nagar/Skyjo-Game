@@ -249,7 +249,8 @@ class Options(Screen):
         ui.toggle("less", s.less_motion, right - 74, y - 19, lambda: self.flip("less_motion"))
         y = row(4, "Full screen", "Or press F11")
         ui.toggle("full", s.fullscreen, right - 74, y - 19, app.toggle_fullscreen)
-        ui.button("Done", (r.centerx - 130, r.bottom - 104, 260, 72), self.back, "gold", 32)
+        ui.button("Credits", (x, r.bottom - 104, 200, 72), app.credits)
+        ui.button("Done", (right - 260, r.bottom - 104, 260, 72), self.back, "gold", 32)
 
     def set(self, key, value):
         setattr(self.app.settings, key, value)
@@ -264,6 +265,32 @@ class Options(Screen):
         setattr(s, level, round(value * 100))
         setattr(s, on, value > 0.004)
         self.app.audio.volumes()     # saved when the mouse is let go
+
+
+CREDITS = (
+    ("Pictures and cards", ["Painted by GPT, finished and built by Claude, for this game"]),
+    ("Music and sound", ["Composed for this game by Claude",
+                         "Electric piano samples from jRhodes3 by Jeff Learman",
+                         "(github.com/sfzinstruments/jlearman.jRhodes3d), CC BY 4.0, mixed and edited.",
+                         "Card sounds by Kenney.",
+                         "Other instruments by Versilian Studios and Karoryfer Samples."]),
+    ("Lettering", ["Outfit by The Outfit Project Authors, SIL Open Font License 1.1"]),
+    ("Made with", ["Python and pygame-ce"]))
+
+
+class Credits(Screen):
+    overlay = True
+
+    def draw(self):
+        r = self.panel(980, 760, "Credits")
+        y = r.y + 130
+        for title, lines in CREDITS:
+            self.ui.text(title, 26, IVORY, (800, y))
+            for line in lines:
+                y += 32
+                self.ui.text(line, 21, MUTED, (800, y), weight="Medium", width=r.w - 80)
+            y += 52
+        self.ui.button("Done", (670, r.bottom - 104, 260, 72), self.back, "gold", 32)
 
 
 class Help(Screen):
@@ -441,9 +468,9 @@ class Results(Screen):
     def update(self, ms):
         super().update(ms)
         p = self.counted()
-        if 0 < p < 1 and int(p * 12) > self.ticks:
-            self.ticks = int(p * 12)
-            self.app.sound("score_tick")
+        if 0 < p < 1 and int(p * 10) > self.ticks:
+            self.ticks = int(p * 10)
+            self.app.sound("score_tick", int(p * 4))
         if p == 1 and not self.ended:
             self.ended = True
             self.app.sound("score_total")
@@ -531,7 +558,7 @@ class Winner(Screen):
         p = self.counted()
         if 0 < p < 1 and int(p * 14) > self.ticks:
             self.ticks = int(p * 14)
-            self.app.sound("score_tick")
+            self.app.sound("score_tick", int(p * 4))
 
     def counted(self):
         return max(0, min(1, (self.age - 700) / 1100))

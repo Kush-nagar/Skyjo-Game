@@ -10,7 +10,7 @@ os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 
 import pygame
 
-import ai
+from audio import EFFECTS, FOLDER, Audio
 from main import GUARD, App
 from rules import DRAWN, FLIP, GAME_OVER, MAX_PLAYERS, ROUND_OVER, SETUP, TURN, Card
 from screens import Menu, Options, Pause, Question, Results, Setup, Winner, tell_apart
@@ -496,6 +496,49 @@ class Screen(unittest.TestCase):
                 cards = sum(c is not None for p in g.players for c in p.grid) + len(g.draw_pile) + len(g.discard_pile)
                 self.assertEqual(cards + (g.held is not None), 150)
             self.assertGreater(moves, 30)
+
+
+class Sounds(unittest.TestCase):
+    def setUp(self):
+        pygame.init()
+        if not pygame.mixer.get_init():
+            pygame.mixer.init(44100, -16, 2, 512)
+
+    def test_every_sound_in_the_game_has_a_file(self):
+        audio = Audio(Settings())
+        self.assertEqual(set(audio.takes), set(EFFECTS))
+        code = "".join((FOLDER.parents[1] / f).read_text("utf-8") for f in ("main.py", "table.py", "screens.py"))
+        self.assertEqual({n for n in EFFECTS if f'sound("{n}"' not in code}, set())
+        for track in ("menu", "game_1", "game_2", "tense", "fanfare"):
+            self.assertTrue((FOLDER / "music" / f"{track}.ogg").exists(), track)
+
+    def test_silent_without_files_or_a_sound_device(self):
+        with tempfile.TemporaryDirectory() as empty:
+            audio = Audio(Settings(), empty)
+        audio.play("deal")
+        for off in (False, True):
+            audio.on = audio.on and not off
+            for track in ("menu", "tense"):
+                audio.music(track)
+                for _ in range(100):
+                    audio.update(50)
+            audio.volumes()
+
+    def test_music_gets_softer_under_signals_and_mute_is_mute(self):
+        s = Settings(music=50)
+        audio = Audio(s)
+        volume = lambda: round(pygame.mixer.music.get_volume(), 1)
+        audio.update(16)
+        audio.play("round_ending")
+        for _ in range(30):
+            audio.update(16)
+        self.assertEqual(volume(), 0.2)
+        for _ in range(200):
+            audio.update(16)
+        self.assertEqual(volume(), 0.5)
+        s.music_on = s.effects_on = False
+        audio.volumes()
+        self.assertEqual((volume(), audio.takes["flip"][0].get_volume()), (0, 0))
 
 
 class Remembered(unittest.TestCase):

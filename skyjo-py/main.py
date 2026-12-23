@@ -11,7 +11,7 @@ import pygame
 
 from audio import Audio
 from rules import GAME_OVER
-from screens import Help, Menu, Options, Pause, Question, Results, Setup, Winner, tell_apart
+from screens import Credits, Help, Menu, Options, Pause, Question, Results, Setup, Winner, tell_apart
 from settings import Settings
 from table import Table
 from ui import UI, H, W, ease_out
@@ -113,6 +113,9 @@ class App:
     def options(self):
         self.push(Options(self))
 
+    def credits(self):
+        self.push(Credits(self))
+
     def pause(self):
         self.push(Pause(self))
 
@@ -141,9 +144,9 @@ class App:
 
     # --- sound and window ---
 
-    def sound(self, name):
+    def sound(self, name, take=None):
         if not self.audio_off:
-            self.audio.play(name)
+            self.audio.play(name, take)
 
     def sound_buttons(self, x, y, d=56):
         s = self.settings

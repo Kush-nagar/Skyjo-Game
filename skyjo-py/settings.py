@@ -22,7 +22,7 @@ def default_seats():
 @dataclass
 class Settings:
     music_on: bool = True
-    music: int = 60          # volume in per cent
+    music: int = 80          # volume in per cent
     effects_on: bool = True
     effects: int = 80
     speed: str = "normal"

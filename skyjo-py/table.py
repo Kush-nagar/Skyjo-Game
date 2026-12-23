@@ -226,10 +226,9 @@ class Table:
             who, i = k % n, k // n
             value = g.players[who].grid[i].value
 
-            def begin(k=k):
+            def begin():
                 s.pile -= 1
-                if k % 2 == 0:
-                    self.app.sound("deal")
+                self.app.sound("deal")
 
             def end(who=who, i=i, value=value):
                 s.grids[who][i] = [value, False]
@@ -310,8 +309,9 @@ class Table:
             elif kind == "discard":
                 v, = rest
                 self.say(t, f"{name} threw away the {v}", who)
-                self.fly(t, 240, v, origin or "held", "discard", begin=lambda: setattr(s, "held", None),
-                         end=lambda v=v: (s.discard.append(v), self.app.sound("discard")))
+                self.fly(t, 240, v, origin or "held", "discard",
+                         begin=lambda: (setattr(s, "held", None), self.app.sound("discard")),
+                         end=lambda v=v: s.discard.append(v))
                 t += 240
             elif kind == "column":
                 if all(ahead[who][i] for i in range(rest[0], ROWS * COLS, COLS)):
@@ -374,8 +374,8 @@ class Table:
             self.app.sound("place")
         length = 200 if origin else 320
         self.add(t, 0, begin)
-        self.fly(t + 60, 340, old, (who, i), "discard", (was_up, True),
-                 end=lambda: (s.discard.append(old), self.app.sound("discard")))
+        self.fly(t + 60, 340, old, (who, i), "discard", (was_up, True), self.sound("discard"),
+                 lambda: s.discard.append(old))
         self.fly(t, length, new, origin or "held", (who, i), end=land)
         return self.free
 
@@ -407,8 +407,8 @@ class Table:
             self.tell(f"{self.name(who)} cleared a column of {value}s", who)
         self.add(t, 620, begin, draw=light)
         for k, i in enumerate(cells):
-            self.fly(t + 620 + 60 * k, 340, value, (who, i), "discard", begin=lambda i=i: s.grids[who].__setitem__(i, None),
-                     end=lambda: (s.discard.append(value), self.app.sound("discard")), ease=ease_in)
+            self.fly(t + 620 + 60 * k, 340, value, (who, i), "discard", begin=lambda i=i: (s.grids[who].__setitem__(i, None),
+                     self.app.sound("discard")), end=lambda: s.discard.append(value), ease=ease_in)
         return self.free
 
     def reshuffle(self, t):
@@ -588,8 +588,8 @@ class Table:
 
         def begin():
             s.held = None
-        self.fly(self.clock, 220, v, origin or "held", "discard", begin=begin,
-                 end=lambda: (s.discard.append(v), self.app.sound("discard")))
+            self.app.sound("discard")
+        self.fly(self.clock, 220, v, origin or "held", "discard", begin=begin, end=lambda: s.discard.append(v))
 
     def grab(self, value, home, at, flip=False):
         if at:
