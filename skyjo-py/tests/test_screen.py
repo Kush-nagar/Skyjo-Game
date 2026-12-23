@@ -85,6 +85,7 @@ class Screen(unittest.TestCase):
 
     def key(self, a, key):
         a.handle(pygame.event.Event(pygame.KEYDOWN, key=key, mod=0))
+        a.handle(pygame.event.Event(pygame.KEYUP, key=key, mod=0))
 
     def at(self, a, where):
         return a.table.rect(where).center
@@ -286,6 +287,7 @@ class Screen(unittest.TestCase):
         self.settle(a)
         self.assertEqual(t.shown.news, f"{t.name(other)} cleared a column of 5s")
         self.assertIsInstance(a.top, Results)
+        self.assertEqual(t.shown.totals, [p.total for p in g.players])
         self.same(a)
 
     def test_reshuffle_is_shown_and_told(self):
@@ -401,6 +403,23 @@ class Screen(unittest.TestCase):
             self.key(a, pygame.K_F11)
             a.draw()
             self.assertEqual(a.window.get_size(), size)
+
+    def test_holding_a_key_counts_once(self):
+        a = self.app("person", "easy", size=(1000, 640))
+        for key, check in ((pygame.K_F11, lambda: a.settings.fullscreen), (pygame.K_ESCAPE, lambda: isinstance(a.top, Pause))):
+            for _ in range(4):
+                a.handle(pygame.event.Event(pygame.KEYDOWN, key=key, mod=0))
+                self.wait(a, 300)
+                self.assertTrue(check())
+            a.handle(pygame.event.Event(pygame.KEYUP, key=key, mod=0))
+        self.key(a, pygame.K_F11)
+
+    def test_dialogs_keep_the_music(self):
+        a = self.app("person", "easy")
+        for dialog in (a.pause, a.options, a.credits, a.help):
+            dialog()
+            self.wait(a, 100)
+            self.assertEqual(a.audio.next, "game_1")
 
     def test_resizing_does_not_pile_up_images(self):
         a = self.app("person", "easy")
@@ -523,6 +542,19 @@ class Sounds(unittest.TestCase):
                 for _ in range(100):
                     audio.update(50)
             audio.volumes()
+
+    def test_a_track_asked_for_again_during_the_fade_comes_back(self):
+        audio = Audio(Settings())
+        for track in ("menu", "game_1", "menu"):
+            audio.music(track)
+            audio.update(16)
+        for _ in range(300):
+            if audio.playing:
+                break
+            pygame.time.wait(5)
+            audio.update(16)
+        self.assertEqual(audio.playing, "menu")
+        self.assertTrue(pygame.mixer.music.get_busy())
 
     def test_music_gets_softer_under_signals_and_mute_is_mute(self):
         s = Settings(music=50)

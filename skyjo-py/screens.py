@@ -224,6 +224,7 @@ def tell_apart(seats):
 
 class Options(Screen):
     overlay = True
+    music = None
 
     def draw(self):
         ui, app, s = self.ui, self.app, self.app.settings
@@ -280,6 +281,7 @@ CREDITS = (
 
 class Credits(Screen):
     overlay = True
+    music = None
 
     def draw(self):
         r = self.panel(980, 760, "Credits")
@@ -295,6 +297,7 @@ class Credits(Screen):
 
 class Help(Screen):
     overlay = True
+    music = None
 
     def __init__(self, app):
         super().__init__(app)

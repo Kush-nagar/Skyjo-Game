@@ -440,6 +440,7 @@ class Table:
 
     def round_done(self):
         self.done = True
+        self.shown.totals = [p.total for p in self.game.players]
         self.show_results()
 
     def show_results(self):
@@ -578,13 +579,13 @@ class Table:
     def pick(self):
         """Take the discard into the hand. The game is told once it is placed, so it can still be put back."""
         s, v = self.shown, self.shown.discard[-1]
-        self.lifted, self.picked_at = True, self.app.now
+        self.lifted, self.picked_at, self.hint = True, self.app.now, ""
         self.fly(self.clock, 220, v, "discard", "held", begin=lambda: (s.discard.pop(), self.app.sound("pickup")),
                  end=lambda: setattr(s, "held", v), glow="card_glow")
 
     def unpick(self, origin=None):
         s, v = self.shown, self.shown.held if origin is None else self.drag.value
-        self.lifted = False
+        self.lifted, self.hint = False, ""
 
         def begin():
             s.held = None
@@ -604,6 +605,7 @@ class Table:
             s = self.shown
             d.flip = d.flip and bool(self.plan)
             self.finish()
+            self.hint = ""
             d.moved, d.since, d.origin = True, self.clock, self.place("draw" if d.flip else d.home)
             if d.home == "held":
                 s.held = None
@@ -769,7 +771,7 @@ class Table:
             x, y, w = self.place(where)
             p = 0 if self.less else round(ease_out(p) * 5) / 5
             c = None if where == "draw" else self.shown.discard[-1:] if where == "discard" else self.shown.grids[where[0]][where[1]]
-            if c == []:
+            if c == [] or where == "draw" and not self.shown.pile:
                 continue
             value = None if c is None or (isinstance(where, tuple) and not c[1]) else c[0]
             self.app.ui.card(value, x, y - 6 * p, w, *self.glow(where, targets), zoom=1 + 0.04 * p)
@@ -791,9 +793,11 @@ class Table:
     def draw_piles(self, targets):
         ui, s = self.app.ui, self.shown
         big = self.rotates
-        if "discard" in targets and not s.discard:
-            x, y, w = self.place("discard")
-            ui.image("effects/card_glow_teal", (x - w / 8, y - w / 8, w * 1.25, w * 1.75), self.glow("discard", targets)[1])
+        for name, empty in (("draw", not s.pile), ("discard", not s.discard)):
+            if empty and name in targets:
+                x, y, w = self.place(name)
+                light, alpha = self.glow(name, targets)
+                ui.image(f"effects/{light}", (x - w / 8, y - w / 8, w * 1.25, w * 1.75), alpha)
         for name in ("draw", "discard") + (("held",) if big else ()):
             x, y, w = self.piles[name]
             ui.image("ui/pile_slot", (x, y, w, w * 1.5), 255 if name != "held" else 150)

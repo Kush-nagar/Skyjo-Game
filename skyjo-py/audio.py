@@ -69,6 +69,7 @@ class Audio:
         """Fade over to another piece. Asking again for the one that is playing does nothing."""
         if self.on and name != self.next:
             self.next, self.wait = name, LATER.get(name, 0)
+            self.playing = None      # fading out: whatever is wanted now has to be loaded, even the same track again
             pygame.mixer.music.fadeout(FADE)
 
     def update(self, ms):

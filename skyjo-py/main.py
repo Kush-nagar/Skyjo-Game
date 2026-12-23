@@ -17,6 +17,8 @@ from table import Table
 from ui import UI, H, W, ease_out
 
 GUARD = 250        # ms after a screen change in which presses do nothing, so a double click can't hit what comes next
+REPEAT = (pygame.K_BACKSPACE, pygame.K_TAB, pygame.K_LEFT, pygame.K_RIGHT, pygame.K_UP, pygame.K_DOWN, None)   # keys that
+# do their work again and again while they are held; None is typed text
 FADE = 220         # ms from one screen to the next
 
 
@@ -46,6 +48,7 @@ class App:
         self.fade = 0
         self.behind = None            # still picture under an overlay
         self.running = True
+        self.down = set()             # keys held down
         self.screens = [Menu(self)]
         if self.settings.fullscreen:
             self.set_fullscreen(True)
@@ -258,7 +261,10 @@ class App:
                 self.top.motion(event.pos)
         elif event.type == pygame.WINDOWLEAVE:
             self.mouse = self.ui.hover = None
+        elif event.type == pygame.KEYUP:
+            self.down.discard(event.key)
         elif event.type == pygame.WINDOWFOCUSLOST:
+            self.down.clear()
             self.ui.pressed = None
             if isinstance(self.top, Table) and self.top.drag:
                 self.top.cancel()
@@ -267,6 +273,9 @@ class App:
 
     def key(self, event):
         key = getattr(event, "key", None)
+        if key in self.down and key not in REPEAT:
+            return
+        self.down.add(key)
         if key == pygame.K_F11:
             return self.toggle_fullscreen()
         if getattr(self.top, "key", lambda e: False)(event) or key is None:
