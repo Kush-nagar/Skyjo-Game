@@ -104,6 +104,9 @@ Limits of the testing:
 
 Start only after the user says the game plays well.
 
+**Final look, 2026-12-23:** the user chose a mix of both styles and gave a free hand. The finished art is in `assets/final/`;
+`style-guide.md` says how to use it, `mockups/` shows the goal. Step 1 is done; step 2 is next.
+
 1. **Two styles first.** Show 2 different visual styles as screenshots of the real game table and let the user pick.
 2. **Then build the chosen one:**
    - original, sharp card art
