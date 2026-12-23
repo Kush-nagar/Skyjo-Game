@@ -58,30 +58,45 @@ Codex read all of `skyjo-py/`, read-only. It found nothing that blocks normal pl
 - Resizing the window kept old copies of every image in memory.
 - Several tests would have passed even with the bug they were meant to catch.
 
+## Game check, 2026-12-23
+
+Full games were played through the real screen code with simulated mouse events: 2, 4 and 8 seats, people and all three
+computer levels, clicking and dragging, stray clicks, missed drops and seven window sizes. After every move the whole
+table was compared with a second, separate version of the rules written from `rules.md`. No difference was found in
+rules, scoring, doubling, reshuffling or who starts. A real window was also opened, resized and put in full screen.
+
+Fixed, with a test unless noted:
+
+- F11 from a small window switched the monitor to 1024x768. It now uses the monitor's full resolution. (new)
+- The message that the discards were reshuffled was never visible. (new)
+- After a game with 7 or 8 players, a double click on "Change players" also removed the last player. (new)
+- A column cleared in the final reveal was credited to the wrong player in the message line.
+- A click on the outermost pixel of a card could miss.
+- Hard now judges a draw by the discards when they are about to be reshuffled.
+- `Game.view(seat)` shows a drawn card only to the player holding it.
+- `play_out` accepts a game that ends exactly on the last allowed move.
+- `test_rounds_do_not_drag_on` fails instead of hanging. (the test itself)
+- Fonts are loaded once per size, not for every line. (no test)
+
+Not a bug after all: lifting a second finger during a drag. SDL, the library under pygame, only turns the first finger
+into mouse events. This was read in its source, not tried on a touchscreen.
+
 ## Known problems
 
 Missing on purpose until the visual stage: animations, sound, a how-to-play screen, and a way back to the menu during a
 game. The cards are the original photographed images, about 103x166 pixels, and show the publisher's Skyjo design.
 
-Small bugs, found in the review and still open:
+Small things still open:
 
-- Hard, when the draw pile has just run out, judges a draw by all unseen cards instead of the discards about to be
-  reshuffled. It can pick a slightly worse move. Rare, mostly with 8 players.
 - Hard slightly overrates a pair of negative cards beside a hidden one: a third match would clear the column and lose
-  those points.
-- If a column clears in the final reveal, the message line can credit the wrong player. The scores are right.
-- Right at the edge of a card, a click can miss by one pixel at some window sizes.
-- On a touchscreen, lifting a second finger drops the card being dragged, wherever that finger was.
-- `text()` in `main.py` loads the font again for every line it draws. Not noticeable now; fix it before adding animations.
-- `test_rounds_do_not_drag_on` would hang, not fail, if rounds stopped ending.
-- F11 may do nothing on Linux with Wayland. The game has only been run on Windows.
-- `Game.view(seat)` shows a drawn card to every seat. Harmless now, because only the player whose turn it is asks for a
-  view. Fix it before adding network play.
-- `play_out` in `ai.py`, used by tests, reports an unfinished game if it ends exactly on the last allowed move.
+  those points. **Left like this on purpose:** with the obvious fix, hard won only 47% of 1,500 two-player games against
+  the version without it. (The reshuffle fix above was in too, but hardly ever matters with 2 players.)
+- F11 always fills the main monitor, even if the window is on another one. It has only been tried on Windows, not on
+  Linux with Wayland.
 
 Limits of the testing:
 
-- Dragging was tested with simulated mouse events, not by hand.
+- Dragging was tested with simulated mouse events, not by hand, and never on a touchscreen.
 - Computer players were tested mostly with 2 players. With 8, hard is only slightly better than medium.
 - Tests marked "Java bug" cover bugs found in the Java version.
 

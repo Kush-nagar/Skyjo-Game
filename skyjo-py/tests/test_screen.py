@@ -9,6 +9,7 @@ import pygame
 
 from main import BUTTON, DISCARD, DRAW, HELD, SCORES, App, H, W
 from rules import DRAWN, FLIP, GAME_OVER, ROUND_OVER, SETUP, TURN
+from tests.test_rules import LOW, grid
 
 EMPTY_TABLE = (560, 860)
 
@@ -105,7 +106,7 @@ class Screen(unittest.TestCase):
             for _ in range(2):
                 a.handle(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=label_rect.center))
         a = self.app(*["easy"] * 7)
-        a.leave()
+        a.game = None
         a.draw()
         twice(a, pygame.Rect(520, 684, 270, 48))  # Add player
         self.assertEqual(len(a.seats), 8)
@@ -116,6 +117,63 @@ class Screen(unittest.TestCase):
         a.draw()
         twice(a, a.buttons[-1][0])  # Start round 2
         self.assertEqual((a.game.round, a.game.phase), (2, SETUP))
+
+    def test_every_pixel_of_a_drawn_card_can_be_clicked(self):
+        for size in ((1600, 900), (1283, 727), (1000, 900), (801, 453)):
+            a = self.ready("person", "person", size=size)
+            for i, cell in enumerate(a.cells(a.viewer)):
+                r = a.px(cell)
+                for pos in (r.topleft, (r.right - 1, r.bottom - 1)):
+                    self.assertEqual(a.spot(pos), i, (size, i, pos))
+                self.assertNotEqual(a.spot(r.bottomright), i)
+
+    def test_message_names_the_player_whose_column_cleared_in_the_final_reveal(self):
+        a = self.ready("person", "person", "person")
+        g = a.game
+        me, g.ender, other = g.current, (g.current + 1) % 3, (g.current + 2) % 3  # so `me` has the very last turn
+        g.players[g.ender].grid = grid(*LOW)
+        g.players[me].grid = grid(*LOW, down=(0,))
+        g.players[other].grid = grid(5, 1, 2, 3, 5, 2, 3, 4, 5, 3, 4, 6, down=(0,))
+        g.discard_pile[-1] = 9
+        self.drag(a, DISCARD.center, a.cells(me)[3].center)
+        self.assertEqual(g.phase, ROUND_OVER)
+        self.assertEqual(a.news, f"{g.players[me].name} placed a 9 and threw away a 1. "
+                                 f"{g.players[other].name} cleared a column of 5s")
+
+    def test_message_says_when_the_discards_were_reshuffled(self):
+        a = self.ready("person", "person")
+        g = a.game
+        g.discard_pile, g.draw_pile = g.draw_pile + g.discard_pile, []
+        self.click(a, DRAW.center)
+        self.assertEqual(a.news, f"The discards were shuffled into a new draw pile. "
+                                 f"{g.players[a.viewer].name} drew a {g.held}")
+
+    def test_full_screen_uses_the_whole_monitor_and_goes_back(self):
+        # pygame's own toggle switched the monitor to 1024x768 when the window was small.
+        a = self.app("person", "easy", size=(1000, 640))
+        f11 = pygame.event.Event(pygame.KEYDOWN, key=pygame.K_F11)
+        a.handle(f11)
+        a.draw()
+        self.assertEqual(a.window.get_size(), pygame.display.get_desktop_sizes()[0])
+        a.handle(f11)
+        a.draw()
+        self.assertEqual(a.window.get_size(), (1000, 640))
+
+    def test_double_click_on_change_players_keeps_all_seats(self):
+        a = self.app(*["easy"] * 8)
+        a.game.ender = 0
+        a.game.players[0].rounds = [100]
+        a.game._score_round()
+        a.show_scores = True
+        a.draw()
+        pos = a.buttons[-1][0].center  # after the first click "Remove player" is here
+        self.click(a, pos)
+        self.click(a, pos)
+        self.assertIsNone(a.game)
+        self.assertEqual(len(a.seats), 8)
+        a.ignore_until = 0
+        self.click(a, pos)
+        self.assertEqual(len(a.seats), 7)
 
     def test_resizing_does_not_pile_up_images(self):
         a = self.app("person", "easy")

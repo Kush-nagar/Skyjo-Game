@@ -1,5 +1,6 @@
 """Computer players. choose() sees only a rules.View, so it cannot look at hidden cards."""
 import math
+from collections import Counter
 
 from rules import COLS, DRAWN, FLIP, HIDDEN, ROWS, SETUP, TAKEN, TURN
 
@@ -208,18 +209,23 @@ def _hard(view, rng):
     if view.phase == DRAWN:
         cost, i = odds.best_swap(grid, view.held)
         return ("swap", i) if cost <= flip else ("discard",)
-    drawing = sum(k * min(flip, odds.best_swap(grid, v)[0]) for v, k in view.unseen.items()) / odds.n
+    pile = view.unseen
+    if odds.n == sum(g.count(HIDDEN) for g in view.grids):  # draw pile empty: the discards are about to be reshuffled
+        pile = Counter(view.discard[:-1])
+    drawing = sum(k * min(flip, odds.best_swap(grid, v)[0]) for v, k in pile.items()) / pile.total()
     return ("take",) if odds.best_swap(grid, view.discard[-1])[0] <= drawing else ("draw",)
 
 
 def play_out(game, levels, rng, limit=100_000):
     """Play a computer-only game to its end. Returns the number of moves."""
     from rules import GAME_OVER, ROUND_OVER
-    for n in range(limit):
-        if game.phase == GAME_OVER:
-            return n
+    n = 0
+    while game.phase != GAME_OVER:
+        if n == limit:
+            raise RuntimeError("The game did not finish")
         if game.phase == ROUND_OVER:
             game.next_round()
         move, *args = choose(game.view(game.current), levels[game.current], rng)
         getattr(game, move)(*args)
-    raise RuntimeError("The game did not finish")
+        n += 1
+    return n

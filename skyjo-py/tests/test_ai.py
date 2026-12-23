@@ -1,6 +1,7 @@
 import random
 import unittest
 from collections import Counter
+from dataclasses import replace
 
 from ai import LEVELS, MAX_TURNS, choose, play_out
 from rules import DECK, GAME_OVER, ROUND_OVER, Game
@@ -44,15 +45,25 @@ class ComputerPlayers(unittest.TestCase):
         for seed in range(15):
             rng = random.Random(seed)
             g = Game(["a", "b"], rng)
-            longest = 0
-            while g.phase != GAME_OVER:
+            for _ in range(20_000):
+                if g.phase == GAME_OVER:
+                    break
                 if g.phase == ROUND_OVER:
                     g.next_round()
                 move, *args = choose(g.view(g.current), "hard", rng)
                 getattr(g, move)(*args)
-                longest = max(longest, g.turns)
-            # After 20 turns each they must finish: at most the 10 cards still hidden, plus the last lap.
-            self.assertLessEqual(longest, 2 * (MAX_TURNS + 11))
+                # After 20 turns each they must finish: at most the 10 cards still hidden, plus the last lap.
+                self.assertLessEqual(g.turns, 2 * (MAX_TURNS + 11))
+            self.assertEqual(g.phase, GAME_OVER)
+
+    def test_play_out_accepts_a_game_that_ends_on_the_last_allowed_move(self):
+        def play(limit):
+            rng = random.Random(2)
+            return play_out(Game(["a", "b"], rng), ["easy", "easy"], rng, limit)
+        moves = play(100_000)
+        self.assertEqual(play(moves), moves)
+        with self.assertRaises(RuntimeError):
+            play(moves - 1)
 
     def test_never_uses_hidden_cards(self):
         """Shuffling every card nobody can see must not change what a computer player sees or does."""
@@ -98,6 +109,19 @@ class ComputerPlayers(unittest.TestCase):
         self.assertEqual(self.hard(g), ("take",))
         g.take()
         self.assertEqual(self.hard(g), ("swap", 8))
+
+    def test_hard_judges_a_draw_by_the_discards_when_they_are_about_to_be_reshuffled(self):
+        def move(buried):
+            g = game()
+            g.players[g.current].grid = grid(*MID, down=(0, 1))
+            g.players[1 - g.current].grid = grid(*MID, down=(0, 1))
+            g.ender = 1 - g.current  # the last turn, so only the points count
+            g.draw_pile, g.discard_pile = [], [buried] * 40 + [1]
+            # The real deck cannot be this one-sided, so say which cards are unseen: the four hidden ones.
+            view = replace(g.view(g.current), unseen=Counter({5: 4}))
+            return choose(view, "hard", random.Random(0))
+        self.assertEqual(move(12), ("take",))
+        self.assertEqual(move(-2), ("draw",))
 
     def test_hard_does_not_end_a_round_it_would_lose(self):
         g = game()
