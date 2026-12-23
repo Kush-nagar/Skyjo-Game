@@ -1,0 +1,31 @@
+{
+ "note": "Sizes are for a 1600x900 canvas; every picture is twice that size. slice = left, top, right, bottom in picture pixels: these corners keep their shape, the rest stretches.",
+ "stretch": {
+  "button_gold_normal": [44, 44, 44, 56],
+  "button_gold_hover": [44, 44, 44, 56],
+  "button_gold_pressed": [44, 44, 44, 56],
+  "button_gold_disabled": [44, 44, 44, 56],
+  "button_violet_normal": [44, 44, 44, 56],
+  "button_violet_hover": [44, 44, 44, 56],
+  "button_violet_pressed": [44, 44, 44, 56],
+  "button_violet_disabled": [44, 44, 44, 56],
+  "button_berry_normal": [44, 44, 44, 56],
+  "button_berry_hover": [44, 44, 44, 56],
+  "button_berry_pressed": [44, 44, 44, 56],
+  "button_berry_disabled": [44, 44, 44, 56],
+  "button_focus": [60, 60, 60, 60],
+  "dialog": [60, 60, 60, 60],
+  "score_panel": [60, 130, 60, 60],
+  "board": [34, 34, 34, 34],
+  "board_active": [38, 38, 38, 38],
+  "player_panel": [34, 34, 34, 34],
+  "player_panel_active": [34, 34, 34, 34],
+  "message_bar": [38, 38, 38, 38],
+  "score_chip": [28, 28, 28, 28],
+  "score_row": [28, 28, 28, 28],
+  "score_row_active": [28, 28, 28, 28],
+  "field": [28, 28, 28, 28],
+  "slider_track": [15, 15, 15, 15],
+  "slider_fill": [15, 15, 15, 15]
+ }
+}
