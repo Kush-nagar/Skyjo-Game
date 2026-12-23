@@ -12,7 +12,7 @@ import pygame
 
 from audio import EFFECTS, FOLDER, Audio
 from main import GUARD, App
-from rules import DRAWN, FLIP, GAME_OVER, MAX_PLAYERS, ROUND_OVER, SETUP, TURN, Card
+from rules import DRAWN, FLIP, GAME_OVER, ROUND_OVER, SETUP, TURN
 from screens import Menu, Options, Pause, Question, Results, Setup, Winner, tell_apart
 from settings import Settings, default_seats
 from table import Table
