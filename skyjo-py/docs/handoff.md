@@ -71,6 +71,9 @@ Small bugs, found in the review and still open:
   those points.
 - If a column clears in the final reveal, the message line can credit the wrong player. The scores are right.
 - Right at the edge of a card, a click can miss by one pixel at some window sizes.
+- On a touchscreen, lifting a second finger drops the card being dragged, wherever that finger was.
+- `text()` in `main.py` loads the font again for every line it draws. Not noticeable now; fix it before adding animations.
+- `test_rounds_do_not_drag_on` would hang, not fail, if rounds stopped ending.
 - F11 may do nothing on Linux with Wayland. The game has only been run on Windows.
 - `Game.view(seat)` shows a drawn card to every seat. Harmless now, because only the player whose turn it is asks for a
   view. Fix it before adding network play.
