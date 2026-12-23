@@ -19,6 +19,7 @@ _fonts = {}
 # --- outlines ---
 
 def rrect(w, h, r, x=0, y=0):
+    r = min(r, w / 2 - 0.005, h / 2 - 0.005)
     return box(x - w / 2 + r, y - h / 2 + r, x + w / 2 - r, y + h / 2 - r).buffer(r, 24)
 
 

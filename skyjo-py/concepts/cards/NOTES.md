@@ -57,9 +57,13 @@ Only ideas were taken from these, no art.
 
 | What | Made by | Licence |
 |---|---|---|
-| All cards, panels, buttons, avatars | Original, modelled for this project by the scripts in `source/` | The project's own |
+| All cards, panels, buttons, avatars | Original, modelled for this project by the scripts in `source/` | See below |
 | Card numbers: Titan One | Rodrigo Fuenzalida | SIL Open Font License 1.1, `fonts/OFL-TitanOne.txt` |
 | All other text: Lilita One | Juan Montoreano | SIL Open Font License 1.1, `fonts/OFL-LilitaOne.txt` |
+
+**The artwork** was made from scratch for this game's owner, with nothing from anyone else in it except the shapes of the
+numbers (Titan One, whose licence allows this). No outside licence limits it: the owner may use, change and share it freely.
+The repository has no licence for other people yet. Whether others may reuse the art is the owner's choice, still open.
 
 Both fonts come from [Google Fonts](https://github.com/google/fonts) and may be shared with the game if their licence files go along.
 Tools, all free: Blender 4.5 as a Python package (GPL; it does not cover the pictures made with it), Shapely, fontTools, Pillow, NumPy.

@@ -17,6 +17,7 @@ AVATARS = {"You": "fox", "Ruby": "bunny", "Milo": "frog", "Zoe": "penguin"}
 X, D = "gone", None                    # a cleared place, a face-down card
 BOARDS = {"Ruby": [D, 4, D, X, 9, D, 1, X, D, D, 6, X], "Milo": [3, D, D, 11, D, 0, D, D, 8, D, -1, D],
           "Zoe": [D, 12, D, 2, 5, D, D, 2, D, D, 7, D], "You": [-2, D, 5, 10, D, 1, 5, D, 0, D, D, 3]}
+# points from finished rounds; this round only counts once it is over
 BEFORE = {"You": 21, "Ruby": 34, "Milo": 12, "Zoe": 47}
 
 
@@ -106,7 +107,7 @@ def scores(s, x, y, w):
     s.write("Scores", x + 5.1 * u, y + 0.98 * u, 1.0 * u, "#FFFFFF", edge=0.07 * u)
     s.write("Now", x + 6.6 * u, y + 2.65 * u, 0.55 * u, s.c["soft"])
     s.write("Total", x + 8.35 * u, y + 2.65 * u, 0.55 * u, s.c["soft"])
-    for i, who in enumerate(sorted(AVATARS, key=lambda p: BEFORE[p] + points(p))):
+    for i, who in enumerate(sorted(AVATARS, key=BEFORE.get)):
         ry = y + (3.2 + i * 1.92) * u
         me = who == "You"
         s.piece("score_row_active" if me else "score_row", x + 1.0 * u, ry, 8.2 * u, 2)
@@ -114,7 +115,7 @@ def scores(s, x, y, w):
         color = s.c["on"] if me else s.c["row"]
         s.write(who, x + 2.85 * u, ry + 0.72 * u, 0.72 * u, color, "lm")
         s.write(str(points(who)), x + 6.6 * u, ry + 0.72 * u, 0.72 * u, color)
-        s.write(str(BEFORE[who] + points(who)), x + 8.35 * u, ry + 0.72 * u, 0.86 * u, color)
+        s.write(str(BEFORE[who]), x + 8.35 * u, ry + 0.72 * u, 0.86 * u, color)
 
 
 def table(style):
