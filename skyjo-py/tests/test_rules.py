@@ -147,6 +147,16 @@ class Turns(unittest.TestCase):
         self.assertEqual(len(g.draw_pile), count - 2)
         self.assertEqual(everything(g), DECK)
 
+    def test_only_its_holder_sees_a_drawn_card(self):
+        g = game()
+        me = g.current
+        g.draw()
+        self.assertEqual((g.view(me).held, g.view(1 - me).held), (g.held, None))
+        self.assertEqual(g.view(1 - me).unseen, g.view(me).unseen + Counter([g.held]))
+        g = game()
+        g.take()  # everybody saw this one on the discard pile
+        self.assertEqual(g.view(1 - g.current).held, g.held)
+
     def test_always_exactly_one_deck(self):
         # Java bug: 276 cards in the draw pile, and leftovers carried into later rounds.
         g = game()

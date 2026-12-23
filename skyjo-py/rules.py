@@ -50,16 +50,16 @@ class Player:
 
 @dataclass(frozen=True)
 class View:
-    """Everything a player at the table can see, and nothing else. Computer players get only this."""
+    """Everything player `me` can see, and nothing else. Computer players get only this."""
     me: int
     phase: str
-    held: int | None
+    held: int | None     # a card from the draw pile shows only to the player holding it
     discard: tuple       # whole pile, top card last
     grids: tuple         # per player: 12 of value / HIDDEN / None (removed)
     totals: tuple
     ender: int | None
     turns: int           # finished turns this round, all players together
-    unseen: Counter      # cards that are face down somewhere, worked out from the face-up ones
+    unseen: Counter      # cards this player cannot see, worked out from the ones they can
 
 
 class Game:
@@ -149,9 +149,10 @@ class Game:
         grids = tuple(tuple(None if c is None else c.value if c.up else HIDDEN for c in p.grid) for p in self.players)
         seen = Counter(v for g in grids for v in g if isinstance(v, int))
         seen.update(self.discard_pile)
-        if self.held is not None:
-            seen[self.held] += 1
-        return View(me, self.phase, self.held, tuple(self.discard_pile), grids,
+        held = self.held if me == self.current or self.phase == TAKEN else None
+        if held is not None:
+            seen[held] += 1
+        return View(me, self.phase, held, tuple(self.discard_pile), grids,
                     tuple(p.total for p in self.players), self.ender, self.turns, DECK - seen)
 
     @property

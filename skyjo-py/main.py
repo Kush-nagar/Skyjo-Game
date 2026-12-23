@@ -33,6 +33,7 @@ class App:
             scale = min(desk_w * 0.9 / W, desk_h * 0.85 / H, 1)
             size = int(W * scale), int(H * scale)
         self.window = pygame.display.set_mode(size, pygame.RESIZABLE)
+        self.windowed = None                      # window size to go back to from full screen
         self.faces = {v: pygame.image.load(ASSETS / f"image{v + 2}.png").convert_alpha() for v in range(-2, 13)}
         self.back = pygame.image.load(ASSETS / "image15.png").convert_alpha()
         self.table = pygame.image.load(ASSETS / "back.jpg").convert()
@@ -91,6 +92,7 @@ class App:
         self.read_events()
 
     def read_events(self):
+        last, shuffled = None, ""  # who the message is about so far
         for kind, who, *rest in self.game.events[self.seen_events:]:
             name = self.game.players[who].name
             if kind == "reveal":
@@ -98,22 +100,24 @@ class App:
             elif kind == "swap":
                 self.news, self.changed = f"{name} placed a {rest[1]} and threw away a {rest[2]}", (who, [rest[0]])
             elif kind == "draw":
-                self.news, self.changed = f"{name} drew a {rest[0]}", None
+                self.news, self.changed = f"{shuffled}{name} drew a {rest[0]}", None
             elif kind == "take":
                 self.news, self.changed = f"{name} took the {rest[0]} from the discard pile", None
             elif kind == "discard":
                 self.news = f"{name} threw away the {rest[0]}"
             elif kind == "column":
-                self.news += f" and cleared a column of {rest[1]}s!"
+                # In the final reveal, columns of players who did not make this move can clear too.
+                self.news += f"{' and' if who == last else f'. {name}'} cleared a column of {rest[1]}s"
                 self.changed = who, list(range(rest[0], ROWS * COLS, COLS))
             elif kind == "ending":
-                self.news += f". Last turns!"
+                self.news += ". Last turns!"
             elif kind == "reshuffle":
-                self.news = "The discards were shuffled into a new draw pile"
+                shuffled = "The discards were shuffled into a new draw pile. "
             elif kind == "start":
                 self.news = f"{name} starts the round"
             elif kind == "scored":
                 self.changed = None
+            last = who
         self.seen_events = len(self.game.events)
 
     def update(self, ms):
@@ -152,20 +156,24 @@ class App:
             FLIP: "click a face-down card to turn it over",
         }[g.phase]
 
-    # --- input ---
+    # --- input: positions are window pixels, compared with the rectangles as drawn ---
+
+    def hit(self, rect, pos):
+        self.fit()
+        return self.px(rect).collidepoint(pos)
 
     def spot(self, pos):
         """What is under the mouse: a card number, "draw", "discard", "held" or None."""
         for i, r in enumerate(self.cells(self.viewer)):
-            if r.collidepoint(pos) and self.game.players[self.viewer].grid[i]:
+            if self.hit(r, pos) and self.game.players[self.viewer].grid[i]:
                 return i
-        return next((n for n, r in (("draw", DRAW), ("discard", DISCARD), ("held", HELD)) if r.collidepoint(pos)), None)
+        return next((n for n, r in (("draw", DRAW), ("discard", DISCARD), ("held", HELD)) if self.hit(r, pos)), None)
 
     def press(self, pos):
         if self.dragging:  # a second press, such as a finger on a touchscreen
             return
         for rect, action in reversed(self.buttons):
-            if rect.collidepoint(pos):
+            if self.hit(rect, pos):
                 self.buttons = []  # gone until the next draw, so a double click cannot press it again
                 return action()
         if not self.game or not self.my_turn:
@@ -208,11 +216,19 @@ class App:
         if event.type == pygame.QUIT:
             self.running = False
         elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-            self.press(self.to_canvas(event.pos))
+            self.press(event.pos)
         elif event.type == pygame.MOUSEBUTTONUP and event.button == 1 and self.game:
-            self.release(self.to_canvas(event.pos))
+            self.release(event.pos)
         elif event.type == pygame.KEYDOWN and event.key == pygame.K_F11:
-            pygame.display.toggle_fullscreen()
+            self.toggle_fullscreen()
+
+    def toggle_fullscreen(self):
+        # Not pygame's own toggle: from a small window that switches the monitor to a low resolution.
+        if self.windowed:
+            self.window, self.windowed = pygame.display.set_mode(self.windowed, pygame.RESIZABLE), None
+        else:
+            self.windowed = self.window.get_size()
+            self.window = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
 
     # --- drawing helpers: canvas coordinates in, window pixels out ---
 
@@ -247,7 +263,9 @@ class App:
         """One line of text, made smaller if it is wider than `width`."""
         while True:
             real = max(8, round(size * self.scale))
-            font = self.fonts.setdefault(real, pygame.font.Font(None, real))
+            if real not in self.fonts:
+                self.fonts[real] = pygame.font.Font(None, real)
+            font = self.fonts[real]
             if not width or real == 8 or font.size(text)[0] <= width * self.scale:
                 break
             size -= 1
@@ -256,7 +274,7 @@ class App:
 
     def button(self, rect, label, action, color=CYAN, size=30):
         rect = pygame.Rect(rect)
-        over = rect.collidepoint(self.to_canvas(pygame.mouse.get_pos()))
+        over = self.hit(rect, pygame.mouse.get_pos())
         self.box(rect, tuple(min(255, c + 25) for c in color) if over else color)
         self.text(label, size, BLACK, rect.center, "center", rect.w - 12)
         self.buttons.append((rect, action))
