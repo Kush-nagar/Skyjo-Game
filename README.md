@@ -35,7 +35,7 @@ You need Windows and an internet connection for the first start. You don't need 
 
    If `winget` is not found, use the Windows installer line from the [uv website](https://docs.astral.sh/uv/getting-started/installation/).
 
-2. **Download the game.** At the top of this page, click the green **Code** button, then **Download ZIP**.
+2. **Download the game.** At the top of this page, click the green **Code** button, then **Download ZIP** (about 140 MB).
 
 3. **Unpack it.** Right-click the ZIP file and choose **Extract All**. Starting the game from inside the ZIP doesn't work.
 
@@ -62,7 +62,7 @@ uv run --project skyjo-py python skyjo-py/main.py
 
 Everyone has 12 cards, face down, in 3 rows of 4. Your cards are your points, from **-2** to **12**, so you want low ones. Each player starts by turning over two of their own cards. The highest pair goes first.
 
-On your turn, do **one** of these:
+On your turn, do **one** of the first three things below. The column rule then works by itself.
 
 <table>
   <tr>
@@ -154,7 +154,7 @@ uv run --project skyjo-py python -m unittest discover -s skyjo-py/tests -t skyjo
 
 ## The older Java version
 
-Before the Python version there was a simpler one in Java, from 2024. It is for 2 to 5 people at one computer and has no computer players. It is kept as it was, and it doesn't follow all the rules above: for example, a tie doesn't double the score. With Java 17 or newer installed, `java -jar Skyjo-Kush.jar` starts it.
+Before the Python version there was a simpler one in Java, from 2024. It is for 2 to 5 people at one computer and has no computer players. It is kept as it was. It doesn't follow all the rules above: for example, a tie doesn't double the score. With Java 17 or newer installed, `java -jar Skyjo-Kush.jar` starts it.
 
 ## Credits
 
@@ -163,4 +163,4 @@ Before the Python version there was a simpler one in Java, from 2024. It is for 
 - **Sounds:** Electric piano samples from jRhodes3 by Jeff Learman (<https://github.com/sfzinstruments/jlearman.jRhodes3d>), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), mixed and edited. Card sounds by Kenney. Other instruments by Versilian Studios and Karoryfer Samples. [Full list of sources](skyjo-py/assets/audio/NOTES.md).
 - **Font:** Outfit by The Outfit Project Authors, [SIL Open Font License 1.1](skyjo-py/assets/final/fonts/OFL.txt).
 
-Skyjo is the name of a card game that belongs to its publisher. This fan project uses none of the publisher's artwork.
+The name Skyjo and the original card designs belong to their owner. The pictures in the Python version were made for this project. No licence has been chosen for the code yet.
