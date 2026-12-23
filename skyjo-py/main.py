@@ -37,11 +37,13 @@ class App:
         self.back = pygame.image.load(ASSETS / "image15.png").convert_alpha()
         self.table = pygame.image.load(ASSETS / "back.jpg").convert()
         self.cache = {}
+        self.cache_size = None
         self.fonts = {}
         self.rng = random.Random(seed)
         self.seats = list(seats or ["person", "medium"])
         self.game = None
         self.running = True
+        self.dragging = None                      # "held" or "discard"
         self.buttons = []
         if seats:
             self.start()
@@ -58,7 +60,7 @@ class App:
         self.game = Game(names, self.rng)
         people = [i for i, s in enumerate(self.seats) if s == "person"]
         self.viewer = people[0] if people else 0  # whose board is the big one
-        self.dragging = None                      # "held" or "discard"
+        self.dragging = None
         self.show_scores = False
         self.wait = BOT_DELAY
         self.seen_events = 0
@@ -160,8 +162,11 @@ class App:
         return next((n for n, r in (("draw", DRAW), ("discard", DISCARD), ("held", HELD)) if r.collidepoint(pos)), None)
 
     def press(self, pos):
+        if self.dragging:  # a second press, such as a finger on a touchscreen
+            return
         for rect, action in reversed(self.buttons):
             if rect.collidepoint(pos):
+                self.buttons = []  # gone until the next draw, so a double click cannot press it again
                 return action()
         if not self.game or not self.my_turn:
             return
@@ -213,6 +218,9 @@ class App:
 
     def fit(self):
         w, h = self.window.get_size()
+        if (w, h) != self.cache_size:  # images scaled for another window size
+            self.cache.clear()
+            self.cache_size = w, h
         self.scale = max(min(w / W, h / H), 0.1)
         self.offset = (w - W * self.scale) / 2, (h - H * self.scale) / 2
 
@@ -232,8 +240,6 @@ class App:
         r = self.px(rect)
         key = id(img), r.size
         if key not in self.cache:
-            if len(self.cache) > 200:  # sizes from earlier window shapes
-                self.cache.clear()
             self.cache[key] = pygame.transform.smoothscale(img, r.size)
         self.window.blit(self.cache[key], r)
 

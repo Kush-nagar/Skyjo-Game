@@ -1,8 +1,9 @@
 import random
 import unittest
+from collections import Counter
 
 from ai import LEVELS, MAX_TURNS, choose, play_out
-from rules import DECK, GAME_OVER, HIDDEN, ROUND_OVER, Game
+from rules import DECK, GAME_OVER, ROUND_OVER, Game
 from tests.test_rules import LOW, MID, everything, game, grid
 
 
@@ -77,8 +78,15 @@ class ComputerPlayers(unittest.TestCase):
 
     def test_unseen_cards_are_the_hidden_ones(self):
         g = game(3)
-        hidden = sum(v == HIDDEN for grid_ in g.view(0).grids for v in grid_)
-        self.assertEqual(sum(g.view(0).unseen.values()), hidden + len(g.draw_pile))
+
+        def check():
+            hidden = Counter(c.value for p in g.players for c in p.grid if c and not c.up)
+            self.assertEqual(g.view(g.current).unseen, hidden + Counter(g.draw_pile))
+        check()
+        g.discard_pile, g.draw_pile = g.draw_pile + g.discard_pile, []
+        check()
+        g.draw()  # reshuffles
+        check()
 
     def hard(self, g):
         return choose(g.view(g.current), "hard", random.Random(0))
