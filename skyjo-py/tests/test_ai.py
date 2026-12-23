@@ -45,13 +45,16 @@ class ComputerPlayers(unittest.TestCase):
         for seed in range(15):
             rng = random.Random(seed)
             g = Game(["a", "b"], rng)
-            while g.phase != GAME_OVER:
+            for _ in range(20_000):
+                if g.phase == GAME_OVER:
+                    break
                 if g.phase == ROUND_OVER:
                     g.next_round()
                 move, *args = choose(g.view(g.current), "hard", rng)
                 getattr(g, move)(*args)
                 # After 20 turns each they must finish: at most the 10 cards still hidden, plus the last lap.
                 self.assertLessEqual(g.turns, 2 * (MAX_TURNS + 11))
+            self.assertEqual(g.phase, GAME_OVER)
 
     def test_play_out_accepts_a_game_that_ends_on_the_last_allowed_move(self):
         def play(limit):

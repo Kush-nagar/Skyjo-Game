@@ -106,7 +106,7 @@ class Screen(unittest.TestCase):
             for _ in range(2):
                 a.handle(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=label_rect.center))
         a = self.app(*["easy"] * 7)
-        a.leave()
+        a.game = None
         a.draw()
         twice(a, pygame.Rect(520, 684, 270, 48))  # Add player
         self.assertEqual(len(a.seats), 8)
@@ -158,6 +158,22 @@ class Screen(unittest.TestCase):
         a.handle(f11)
         a.draw()
         self.assertEqual(a.window.get_size(), (1000, 640))
+
+    def test_double_click_on_change_players_keeps_all_seats(self):
+        a = self.app(*["easy"] * 8)
+        a.game.ender = 0
+        a.game.players[0].rounds = [100]
+        a.game._score_round()
+        a.show_scores = True
+        a.draw()
+        pos = a.buttons[-1][0].center  # after the first click "Remove player" is here
+        self.click(a, pos)
+        self.click(a, pos)
+        self.assertIsNone(a.game)
+        self.assertEqual(len(a.seats), 8)
+        a.ignore_until = 0
+        self.click(a, pos)
+        self.assertEqual(len(a.seats), 7)
 
     def test_resizing_does_not_pile_up_images(self):
         a = self.app("person", "easy")

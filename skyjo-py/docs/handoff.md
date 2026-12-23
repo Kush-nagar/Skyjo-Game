@@ -69,6 +69,7 @@ Fixed, with a test unless noted:
 
 - F11 from a small window switched the monitor to 1024x768. It now uses the monitor's full resolution. (new)
 - The message that the discards were reshuffled was never visible. (new)
+- After a game with 7 or 8 players, a double click on "Change players" also removed the last player. (new)
 - A column cleared in the final reveal was credited to the wrong player in the message line.
 - A click on the outermost pixel of a card could miss.
 - Hard now judges a draw by the discards when they are about to be reshuffled.
@@ -92,8 +93,6 @@ Small things still open:
   the version without it. (The reshuffle fix above was in too, but hardly ever matters with 2 players.)
 - F11 always fills the main monitor, even if the window is on another one. It has only been tried on Windows, not on
   Linux with Wayland.
-- After a game with 7 or 8 players, a double click on "Change players" can also press "Remove player", which appears in
-  the same place. One click on "Add player" puts it right. Best solved by the layout of the new menu.
 
 Limits of the testing:
 

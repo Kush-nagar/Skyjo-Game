@@ -46,6 +46,7 @@ class App:
         self.running = True
         self.dragging = None                      # "held" or "discard"
         self.buttons = []
+        self.ignore_until = 0                     # presses before this time (ms) do nothing
         if seats:
             self.start()
 
@@ -170,7 +171,8 @@ class App:
         return next((n for n, r in (("draw", DRAW), ("discard", DISCARD), ("held", HELD)) if self.hit(r, pos)), None)
 
     def press(self, pos):
-        if self.dragging:  # a second press, such as a finger on a touchscreen
+        # A second press, such as a finger on a touchscreen, or the second half of a double click on "Change players".
+        if self.dragging or pygame.time.get_ticks() < self.ignore_until:
             return
         for rect, action in reversed(self.buttons):
             if self.hit(rect, pos):
@@ -378,6 +380,7 @@ class App:
 
     def leave(self):
         self.game = None
+        self.ignore_until = pygame.time.get_ticks() + 500  # "Remove player" can appear right under the mouse
 
     def draw_game(self):
         for i in range(len(self.seats)):
