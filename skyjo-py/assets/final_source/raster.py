@@ -123,7 +123,16 @@ def menu():
     r[..., 3] *= np.linspace(0.42, 0.0, 46)[:, None]
     im.alpha_composite(Image.fromarray(r.astype("uint8")), (fx, floor - 1))
     im.alpha_composite(fan, (fx, floor - fan.height))
-    save_jpg(im.convert("RGB"), "menu.jpg")
+    # GPT's front steps jump near both ends: continue them to the picture edges
+    px = arr(im.convert("RGB"))
+    y0, y1, a, b = 942, 1042, 440, 1480
+    ends = np.ones(W)
+    ends[a:b] = 0
+    ends = ndimage.gaussian_filter(ends, 6)[None, :, None]
+    fade = np.interp(np.arange(y0, y1), [y0, y0 + 9, y1 - 5, y1 - 1], [0, 1, 1, 0])[:, None, None]
+    long = np.concatenate([px[y0:y1, a:2 * a][:, ::-1], px[y0:y1, a:b], px[y0:y1, 2 * b - W:b][:, ::-1]], 1)    # mirrored ends
+    px[y0:y1] = px[y0:y1] * (1 - ends * fade) + long * ends * fade
+    save_jpg(img(px), "menu.jpg")
 
 
 def win():
