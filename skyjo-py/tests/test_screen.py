@@ -71,16 +71,59 @@ class Screen(unittest.TestCase):
     def test_clicking_or_dropping_the_discard_changes_nothing(self):
         # Java bugs: a click gave a free flip, and a card dropped on the table vanished.
         a = self.ready("person", "person")
-        pile = list(a.game.discard_pile)
+        pile, grids = list(a.game.discard_pile), a.game.view(0).grids
         for end in (DISCARD.center, EMPTY_TABLE, DRAW.center):
             self.drag(a, DISCARD.center, end)
-            self.assertEqual((a.game.phase, a.game.discard_pile), (TURN, pile))
+            self.assertEqual((a.game.phase, a.game.discard_pile, a.game.view(0).grids), (TURN, pile, grids))
 
     def test_drag_discard_onto_a_card(self):
         a = self.ready("person", "person")
         me, card = a.viewer, a.game.discard_pile[-1]
         self.drag(a, DISCARD.center, a.cells(me)[7].center)
         self.assertEqual(a.game.players[me].grid[7].value, card)
+
+    def test_from_the_opening_screen_into_a_game(self):
+        a = App(size=(1600, 900))
+        a.draw()
+        self.click(a, (655, 708))  # Add player
+        self.assertEqual(a.seats, ["person", "medium", "medium"])
+        self.click(a, (800, 783))  # Start game
+        self.assertEqual(a.game.phase, SETUP)
+
+    def test_second_press_during_a_drag_is_ignored(self):
+        # A finger on a touchscreen also counts as a press. This used to crash the next frame.
+        a = self.ready("person", "person")
+        self.mouse(a, pygame.MOUSEBUTTONDOWN, DRAW.center)
+        card = a.game.held
+        for pos in (DISCARD.center, a.cells(a.viewer)[4].center):
+            self.mouse(a, pygame.MOUSEBUTTONDOWN, pos)
+            self.assertEqual((a.game.phase, a.game.held, a.dragging), (DRAWN, card, "held"))
+
+    def test_double_click_before_the_next_frame_presses_a_button_once(self):
+        # The second click used to hit a button that was no longer there: nine seats, or a crash.
+        def twice(a, label_rect):
+            for _ in range(2):
+                a.handle(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=label_rect.center))
+        a = self.app(*["easy"] * 7)
+        a.leave()
+        a.draw()
+        twice(a, pygame.Rect(520, 684, 270, 48))  # Add player
+        self.assertEqual(len(a.seats), 8)
+        a = self.app("person", "person")
+        a.game.ender = 0
+        a.game._score_round()
+        a.show_scores = True
+        a.draw()
+        twice(a, a.buttons[-1][0])  # Start round 2
+        self.assertEqual((a.game.round, a.game.phase), (2, SETUP))
+
+    def test_resizing_does_not_pile_up_images(self):
+        a = self.app("person", "easy")
+        used = len(a.cache)
+        for w in range(1000, 1010):
+            a.window = pygame.display.set_mode((w, 700), pygame.RESIZABLE)
+            a.draw()
+        self.assertLessEqual(len(a.cache), used)
 
     def test_people_cannot_move_for_the_computer_and_computers_are_paced(self):
         a = self.app("hard", "person")
@@ -95,14 +138,19 @@ class Screen(unittest.TestCase):
     def test_whole_computer_game_on_screen(self):
         a = self.app(*["easy", "medium", "hard"] * 2)
         rounds = 0
-        while a.game.phase != GAME_OVER:
+        for step in range(20_000):
+            if a.game.phase == GAME_OVER:
+                break
             a.update(10_000)
+            if step < 300:
+                a.draw()
             if a.game.phase == ROUND_OVER:
                 a.draw()
                 self.click(a, BUTTON.center)
                 rounds += 1
                 self.click(a, a.buttons[-1][0].center)
                 self.assertEqual(a.game.round, rounds + 1)
+        self.assertEqual(a.game.phase, GAME_OVER)
         a.draw()
         self.click(a, BUTTON.center)
         self.click(a, a.buttons[-1][0].center)

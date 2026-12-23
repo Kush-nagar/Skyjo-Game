@@ -71,6 +71,7 @@ class Setup(unittest.TestCase):
 
     def test_highest_pair_starts(self):
         self.assertEqual(self.start_with((1, 2), (12, 0), (5, 6)).current, 1)
+        self.assertEqual(self.start_with((12, -2), (5, 6)).current, 1)  # the sum counts, not the highest card
 
     def test_tied_pairs_go_to_the_earliest_seat(self):
         self.assertEqual(self.start_with((1, 2), (6, 5), (5, 6)).current, 1)
@@ -270,8 +271,8 @@ class RoundEnd(unittest.TestCase):
 
     def test_only_the_ender_is_doubled(self):
         g = game(3)
-        finish(g, MID, LOW, MID, ender=1)
-        self.assertEqual([p.total for p in g.players], [26, 6, 26])
+        finish(g, LOW, MID, MID, ender=1)
+        self.assertEqual([p.total for p in g.players], [6, 52, 26])
 
 
 class GameEnd(unittest.TestCase):
@@ -288,6 +289,10 @@ class GameEnd(unittest.TestCase):
         self.assertEqual(g.phase, GAME_OVER)
         with self.assertRaises(IllegalMove):
             g.next_round()
+
+    def test_a_player_who_did_not_end_the_round_can_end_the_game(self):
+        self.assertEqual(self.with_totals(0, 73).phase, ROUND_OVER)
+        self.assertEqual(self.with_totals(0, 74).phase, GAME_OVER)
 
     def test_lowest_total_wins(self):
         # Java bug: always announced Player 1.
