@@ -126,7 +126,7 @@ visible): see the table. This is a simulation, not a test with colour-blind play
 |---|---|---|---|---|
 | Difference | 47 | 21 | 28 | 31 |
 
-Text contrast, measured on the finished pieces: all text on panels, rows and name plates is 7:1 or better. Button labels are
+Text contrast, measured on the finished pieces: all text on panels, rows and name plates is 7:1 or better, gold on the violet score title 6:1. Button labels are
 between 3.7:1 (ivory on a berry button under the mouse) and 10.9:1; that is enough only for large text, so keep button labels
 at 26 px bold or more. The numbers were also looked at with cards only 45x68 in size.
 

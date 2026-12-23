@@ -40,11 +40,15 @@ def middle(name):
     return "#%02X%02X%02X" % c.getpixel((0, 0))
 
 
+title = Image.open(FINAL / "ui" / "score_panel.png").convert("RGB").getpixel((240, 70))
+
+
 GOLD, MUTED = "#F2B632", "#B9AEE0"
 pairs = [(IVORY, "message_bar", 4.5), (IVORY, "player_panel", 4.5), (GOLD, "dialog", 4.5), (GOLD, "score_chip", 4.5),
          (MUTED, "player_panel", 4.5), (MUTED, "score_row", 4.5), (INK, "score_row_active", 4.5), (INK, "player_panel_active", 4.5)]
 for s in ("normal", "hover", "pressed"):    # button labels are large and bold: 3:1 is enough
     pairs += [(INK, f"button_gold_{s}", 3), (IVORY, f"button_violet_{s}", 3), (IVORY, f"button_berry_{s}", 3)]
+print(f"gold on the score title: {contrast('#F2B632', '#%02X%02X%02X' % title):.1f}:1")
 for color, name, least in pairs:
     c = contrast(color, middle(name))
     print(f"{color} on {name}: {c:.1f}:1")

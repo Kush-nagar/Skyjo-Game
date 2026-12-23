@@ -101,7 +101,6 @@ def pieces():
             out[f"button_{c}_{s}"] = lambda c=c, s=s: button(c, s)
     for s in ("normal", "hover", "pressed", "disabled"):
         out[f"round_{s}"] = lambda s=s: button("violet", s, (6.4, 6.8), 2.9, "round")
-    G = "#FFE08A"
     out |= {
         "button_focus": lambda: (rim(rrect(25.2, 8.4, 2.2), 0.24, m=mat("#FFFFFF", 0.4)), save("button_focus", 26, 9.2)),
         "dialog": lambda: panel("dialog", 24, 24, 1.3, corner=0.8),
