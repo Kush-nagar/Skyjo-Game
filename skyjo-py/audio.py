@@ -9,6 +9,8 @@ FOLDER = Path(__file__).parent / "assets" / "audio"
 EFFECTS = ("deal", "draw", "flip", "pickup", "place", "discard", "illegal", "column_clear", "your_turn", "round_ending",
            "score_tick", "score_total", "round_won", "game_won", "button_hover", "button_press", "dialog_open",
            "dialog_close")
+# music/<name>.ogg: menu, game_1 and game_2 (they take turns, one per round), tense (last turns), fanfare (winner)
+ONCE = ("fanfare",)
 FADE = 500  # ms
 
 
@@ -66,6 +68,6 @@ class Audio:
             try:
                 if file.exists():
                     pygame.mixer.music.load(file)
-                    pygame.mixer.music.play(-1, fade_ms=FADE)
+                    pygame.mixer.music.play(0 if self.next in ONCE else -1, fade_ms=0 if self.next in ONCE else FADE)
             except pygame.error:
                 pass

@@ -117,7 +117,7 @@ class Table:
 
     @property
     def music(self):
-        return "tense" if self.shown.ender is not None and not self.done else "game"
+        return "tense" if self.shown.ender is not None and not self.done else f"game_{2 - self.game.round % 2}"
 
     # --- places ---
 
@@ -396,9 +396,10 @@ class Table:
                 q = (p - start) * 2
                 if 0 < q < 1 and not self.less:
                     ui.sparkle(x + dx * w, y + dy * w * 1.55, w * 0.9 * math.sin(q * math.pi))
-            up = y - 26 - 10 * on
-            ui.piece("message_bar", (x + w / 2 - 140, up - 26, 280, 52), 255 * on)
-            ui.text("Three of a kind!", 30, GOLD, (x + w / 2, up), weight="Black", alpha=255 * on)
+            up, b = y - 26 - 10 * on, self.board(who)
+            mid = max(b.x + 130, min(b.right - 130, x + w / 2))
+            ui.piece("message_bar", (mid - 130, up - 26, 260, 52), 255 * on)
+            ui.text("Three of a kind!", 29, GOLD, (mid, up), weight="Black", alpha=255 * on)
 
         def begin():
             self.app.sound("column_clear")
@@ -834,6 +835,8 @@ class Table:
             if s.news_by == s.current:
                 return title, s.news, "Hold Space to speed up"
             return title, "Choosing two cards" if s.phase == SETUP else "Thinking", s.news
+        if (s.phase, s.current) != (g.phase, g.current) and s.news_by == s.current:     # your move is being shown
+            return title, s.news, ""
         phase = PICKED if self.lifted else s.phase
         if phase == SETUP:
             left = 2 - sum(bool(c and c[1]) for c in s.grids[s.current])

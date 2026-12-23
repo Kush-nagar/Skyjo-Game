@@ -337,7 +337,7 @@ class Help(Screen):
             ui.text("all gone, 24 points fewer", 22, IVORY, (1140, r.y + 288), weight="Medium")
 
         def ending(r):
-            for k, (name, a, score, badge) in enumerate((("Leo", 2, 8, ""), ("Mia", 1, 11, "ended the round: 11 x 2 = 22"),
+            for k, (name, a, score, badge) in enumerate((("Leo", 2, 8, ""), ("Mia", 1, 11, "ended the round: 11 × 2 = 22"),
                                                          ("You", 0, 15, ""))):
                 y = r.y + 140 + k * 96
                 ui.piece("score_row", (430, y, 740, 80))
@@ -421,7 +421,9 @@ class Results(Screen):
         self.old = sorted(n, key=lambda i: (self.before[i], i))
         self.new = sorted(n, key=lambda i: (g.players[i].total, i))
         self.ticks = 0
-        self.ended = False
+        self.ended = self.cheered = False
+        best = min(p.rounds[-1] for p in g.players)
+        self.cheer = any(p.rounds[-1] == best and not table.is_bot(i) for i, p in enumerate(g.players))
 
     @property
     def length(self):
@@ -445,6 +447,9 @@ class Results(Screen):
         if p == 1 and not self.ended:
             self.ended = True
             self.app.sound("score_total")
+        if self.cheer and not self.cheered and self.age > self.length:
+            self.cheered = True
+            self.app.sound("round_won")
 
     def draw(self):
         ui, g, t = self.ui, self.g, self.table
@@ -471,7 +476,7 @@ class Results(Screen):
             ui.text(player.name, 30, ink, (r.x + 126, mid), "midleft", width=200)
             points = player.rounds[-1]
             if g.doubled and i == g.ender:
-                ui.text("x 2", 26, ink if top else GOLD, (r.x + 505, mid - 9), "midright", "Black")
+                ui.text("×2", 28, ink if top else GOLD, (r.x + 505, mid - 9), "midright", "Black")
                 ui.text("not lowest alone", 18, dull, (r.x + 505, mid + 15), "midright", "Medium")
             elif i == g.ender:
                 ui.text("ended the round", 18, dull, (r.x + 505, mid), "midright", "Medium")
@@ -501,7 +506,9 @@ class Results(Screen):
 
 
 class Winner(Screen):
-    music = "winner"
+    @property
+    def music(self):
+        return "fanfare" if self.age < 11_000 else "menu"
 
     def __init__(self, app, table):
         super().__init__(app)
