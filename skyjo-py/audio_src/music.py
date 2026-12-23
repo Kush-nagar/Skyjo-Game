@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
-from dsp import (INST, SR, VCSL, compress, db, fade, fit, hp, limit, lp, lufs, map_folder, midi, pan, play,
+from dsp import (INST, SR, VCSL, compress, db, fade, fit, hp, limit, lufs, map_folder, midi, pan, play,
                  reverb, room, save, shelf)
 
 NOTE = r"_(?P<note>[A-G]#?\d)_"
@@ -277,7 +277,7 @@ def master(x, loudness, loop):
 # Every track uses the same five-note tune, "C D F A G", so the menu, the fanfare and the jingles belong together.
 
 SNAP, KICK, STICK, SNARE, CLOSED, PEDAL, RIDE, CRASH = 56, 36, 88, 38, 42, 44, 51, 49
-SLOW_STIR, FAST_STIR = 60, 64
+SLOW_STIR = 60
 
 
 def menu():
@@ -326,7 +326,7 @@ def menu():
     s.grid("kit", SNARE, [15, 23, 39], "....2436", .9)
     s.grid("cymbals", CRASH, [24], "4...", .9)
     s.gain = {"harmon": -1}
-    return s, -21
+    return s, -26
 
 
 def game_1():
@@ -443,7 +443,7 @@ def tense():
     s.grid("timpani", 38, [8, 24], "6...")
     s.grid("timpani", 38, [15, 23, 31], "..56")
     s.gain = {"tremolo": 2}
-    return s, -23
+    return s, -26
 
 
 def fanfare():

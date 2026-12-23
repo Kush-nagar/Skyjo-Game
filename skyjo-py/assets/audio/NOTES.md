@@ -22,7 +22,8 @@ sliders. Two exceptions: dealing many cards at once at 0.6, and lower the music 
 | `fanfare` | 0:09.5, once | Final results; then back to `menu` |
 
 Loop with `pygame.mixer.music.play(-1)`: the end runs straight into the start, so do not fade there. To change track,
-`fadeout(600)`. For the last turns: fade out, play `round_ending`, start `tense` about 2 seconds later.
+call `fadeout(600)`, keep drawing, and `load` the next one only once `get_busy()` is false: loading during the fade freezes
+the game until the fade is over. For the last turns: fade out, play `round_ending`, start `tense` about 2 seconds later.
 
 ## Effects (`sfx/`)
 
@@ -70,16 +71,18 @@ Every file is a mix; these are the recordings in it.
 | Trumpet: all music, `round_ending`, `round_won`. Trombone: `menu`, `tense`, `fanfare`, `round_ending`, `round_won`. Strings: `game_1`, `tense`, `round_ending`. Timpani: `tense`, `fanfare`, `round_ending`. Harp: `fanfare` | [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) | Versilian Studios | CC0 |
 | Air, table knock, party poppers, room echo | Own code | this project | none needed |
 
-No credit is legally required. A line such as "Card sounds by Kenney; instruments by Versilian Studios, Karoryfer Samples
-and Jeff Learman" would be a kind thing to add.
+**Put this in the game's credits:** "Electric piano samples from jRhodes3 by Jeff Learman
+(github.com/sfzinstruments/jlearman.jRhodes3d), CC BY 4.0, mixed and edited. Card sounds by Kenney. Other instruments by
+Versilian Studios and Karoryfer Samples." The CC0 sources don't ask for credit. The piano's author allows any use in music,
+but it is also heard in button sounds, so naming them keeps the game clearly within the licence.
 
 ## Checked by measurement, 2026-12-23
 
 - Every file loads in pygame-ce 2.5.8 and has the listed length and level (`tests/test_audio.py`).
 - Each loop was recorded through pygame's mixer across the join (`audio_src/check_loops.py`): no gap, no lost samples, no click.
 - Highest peak in any file is about -5.7 dB, so nothing clips on its own. Several loud sounds at once could still add up.
-- Calm music measures -26 LUFS, `tense` -23, `menu` -21. Every effect except `button_hover` is louder at its loudest moment
-  than the average of the calm music.
+- All four looping tracks measure about -26 LUFS, the fanfare -17. Every effect except `button_hover` is at least 3 dB louder
+  at its loudest moment than the average of any looping track.
 - Every instrument was checked for tuning, silent notes and clicks when notes end; long melody notes were checked against
   their chords.
 - Not measurable: whether it is pleasant, whether it gets annoying after an hour, and how real the instruments sound.

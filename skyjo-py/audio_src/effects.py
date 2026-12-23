@@ -1,7 +1,6 @@
 """Builds every sound effect. Card sounds are cut from Kenney's recordings; the rest is played on the music's instruments,
 in F like the menu tune, so an effect never clashes with the music."""
 import numpy as np
-import soundfile as sf
 
 from dsp import (INST, SR, db, fade, fit, hp, limit, load, lp, midi, pan, play, punch, reverb, room, save, shelf)
 from music import instruments
@@ -87,7 +86,7 @@ def finish(name, x, level, space=SMALL, wet=-16, end=.08, length=None):
     print(f"{name:16} {len(x) / SR:5.2f} s  {punch(x):6.1f}  peak {20 * np.log10(np.abs(x).max()):6.1f}  {path.stat().st_size / 1000:.0f} kB")
 
 
-# Levels, loudest 100 ms. The calm music is typically near -26 on the same scale, so all of these come through.
+# Levels, loudest 100 ms. All music that plays under them averages about -26 on the same scale, so all of these come through.
 FEEL, SOFT, CUE, BIG = -18, -21, -16, -14
 
 
@@ -108,7 +107,7 @@ def build():
         finish(f"discard_{i}", mix((card(src, .1, -.5), -6, 0), (card(f"place-{i + 1}", .11, -2.5, 3, -2), 0, .1)), FEEL)
 
     # Buttons and dialogs: a wooden tick with a hint of electric piano.
-    finish("button_hover", mix((wood("pp_rr1", .05), 0, 0)), -33, wet=-26)
+    finish("button_hover", mix((wood("pp_rr1", .05), 0, 0)), -28, wet=-26)
     for i, (w, note) in enumerate((("mp", "F5"), ("pp_rr2", "F5"), ("pp_rr3", "F5")), 1):
         finish(f"button_press_{i}", mix((wood(w, .09), 0, 0), (fade(notes("rhodes", f"{note}@0:.05", 70, .16), 0, .1), -7, 0)), FEEL - 1)
     finish("dialog_open", mix((whoosh(.3, 500, 2400, 31), -12, 0), (notes("rhodes", "F4@.05:.2 C5@.12:.3", 62, .8), 0, 0)), SOFT + 1, HALL, -18, .3)

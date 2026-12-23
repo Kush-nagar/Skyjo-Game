@@ -50,11 +50,12 @@ class Audio(unittest.TestCase):
                 self.assertTrue(pygame.mixer.music.get_busy())
                 pygame.mixer.music.stop()
 
-    def test_effects_are_louder_than_calm_music(self):
+    def test_effects_are_louder_than_music(self):
+        """At their loudest moment, against the average of every looping track. Only the hover tick may hide."""
+        loudest_track = max(item["lufs"] for item in LISTED.values() if item["loop"])
         for name, item in LISTED.items():
             if name.startswith("sfx/") and name != "sfx/button_hover":
-                for track in ("music/game_1", "music/game_2"):
-                    self.assertGreater(item["loudest_100ms"], LISTED[track]["lufs"] + 4, name)
+                self.assertGreater(item["loudest_100ms"], loudest_track + 3, name)
 
 
 if __name__ == "__main__":

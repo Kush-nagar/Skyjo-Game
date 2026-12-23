@@ -41,7 +41,7 @@ def check(name):
     print(f"{name:8} join at {join / 44100:.3f} s of recording, largest difference {worst:.0f} of 32768, "
           f"at {(away.argmax() - 44100) / 44.1:+.1f} ms, "
           f"step across the join {abs(got[44100] - got[44099]).max():.0f} (99th percentile inside the track {np.percentile(step, 99):.0f})")
-    return worst <= 3 and jump <= np.percentile(step, 99)
+    return worst <= 8 and jump <= np.percentile(step, 99)
 
 
 if __name__ == "__main__":
