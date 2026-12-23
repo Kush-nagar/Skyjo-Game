@@ -39,7 +39,7 @@ You need Windows and an internet connection for the first start. You don't need 
 
 3. **Unpack it.** Right-click the ZIP file and choose **Extract All**. Starting the game from inside the ZIP doesn't work.
 
-4. **Start it.** In the unpacked folder, open `skyjo-py` and double-click `play.bat`. The first start takes a little longer, because the game's parts are downloaded.
+4. **Start it.** Open the unpacked `Skyjo-Game-main` folder (there may be a second one with the same name inside), then `skyjo-py`, and double-click `play.bat`. The first start takes a little longer, because the game's parts are downloaded.
 
 **If something goes wrong**
 
@@ -60,7 +60,7 @@ uv run --project skyjo-py python skyjo-py/main.py
 
 ## How a turn works
 
-Everyone has 12 cards, face down, in 3 rows of 4. Your cards are your points, from **-2** to **12**, so you want low ones. Each player starts by turning over two of their own cards. The highest pair goes first.
+Everyone has 12 cards, face down, in 3 rows of 4. Your cards are your points, from **-2** to **12**, so you want low ones. Each player starts by turning over two of their own cards. In the first round the highest pair goes first. After that, whoever ended the last round starts.
 
 On your turn, do **one** of the first three things below. The column rule then works by itself.
 
@@ -68,7 +68,7 @@ On your turn, do **one** of the first three things below. The column rule then w
   <tr>
     <td width="50%" valign="top">
       <img src="docs/images/turn-take-discard.jpg" alt="You took the 7 from the discard pile and hold it over a face-down card"><br>
-      <b>Take the open card.</b> Swap it for any of your cards, even a hidden one. You must use it.
+      <b>Take the open card.</b> Swap it for any of your cards, even a hidden one. You can't throw it away; until you place it, you may put it back.
     </td>
     <td width="50%" valign="top">
       <img src="docs/images/turn-draw-swap.jpg" alt="You drew a minus 2 and hold it over a face-down card"><br>
@@ -82,7 +82,7 @@ On your turn, do **one** of the first three things below. The column rule then w
     </td>
     <td width="50%" valign="top">
       <img src="docs/images/three-of-a-kind.jpg" alt="Three 7s on top of each other light up under the words Three of a kind"><br>
-      <b>The column rule.</b> Three equal face-up cards in a column leave the game at once. These three 7s are 21 points gone.
+      <b>The column rule.</b> Three equal face-up cards in a column go to the discard pile at once and no longer count. These three 7s are 21 points gone.
     </td>
   </tr>
 </table>
