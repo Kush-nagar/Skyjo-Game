@@ -14,8 +14,7 @@ HERE = Path(__file__).parent
 kit.FONTS = FINAL / "fonts"
 BLACK = "Outfit-Black.ttf"
 
-MIDNIGHT, INK, VIOLET = "#14102E", "#0E0A22", "#4A2A9A"
-GOLD, IVORY, BERRY, TEAL = "#E8B84F", "#FBF3E2", "#D93A6A", "#1FA592"
+INK, IVORY = "#0E0A22", "#FBF3E2"
 
 
 def stage_light():

@@ -1,6 +1,5 @@
 """Scenes, avatars, icons and light effects, made from GPT's pictures and own drawing.
 python raster.py gpt_folder [scenes|avatars|icons|effects ...]"""
-import json
 import math
 import sys
 from pathlib import Path
@@ -89,11 +88,11 @@ def card_fan(h):
         c = c.resize((round(h * c.width / c.height), h), Image.LANCZOS).rotate(turn, Image.BICUBIC, expand=True)
         c = c.crop(c.getbbox())
         at = round(big.width / 2 + dx * h - c.width / 2), big.height - c.height
-        sh = Image.new("RGBA", (c.width + 60, c.height), "#07041A")
+        sh = Image.new("RGBA", (c.width + 60, c.height + 60), "#07041A")
         al = Image.new("L", sh.size)
-        al.paste(c.getchannel("A"), (30, 0))
+        al.paste(c.getchannel("A"), (30, 30))
         sh.putalpha(al.filter(ImageFilter.GaussianBlur(12)).point(lambda v: v * 0.6))
-        big.alpha_composite(sh, (at[0] - 20, at[1]))
+        big.alpha_composite(sh, (at[0] - 20, at[1] - 30))
         big.alpha_composite(c, at)
     return big.crop(big.getbbox())
 

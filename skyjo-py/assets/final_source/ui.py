@@ -35,13 +35,13 @@ def panel(name, w, h, r, color=LACQUER, line=True, corner=0.0, edge=0.2, ring=No
     save(name, w, h)
 
 
-def button(color, state, size=(24, 7.2), r=1.5, name="button", glyph=None):
+def button(color, state, size=(24, 7.2), r=1.5, name="button"):
     """The face moves, the base stays; the whole picture keeps its size in all states."""
     w, h = size
     face = {"gold": "#F2B632", "violet": "#6A3FE0", "berry": "#E22F62"}[color]
     dark = {"gold": "#8A5410", "violet": "#321C86", "berry": "#6E0F2F"}[color]
-    if state == "hover":
-        face = mix(face, "#FFFFFF", 0.2)
+    if state == "hover":    # berry stays darker, or its label would be hard to read
+        face = mix(face, "#FFFFFF", 0.1 if color == "berry" else 0.2)
     if state == "pressed":
         face = mix(face, "#000000", 0.2)
     if state == "disabled":

@@ -43,7 +43,7 @@ Outfit, one family for everything. Sizes are for the 1600x900 canvas; nothing be
 | File | Use | Size |
 |---|---|---|
 | `fonts/Outfit-Black.ttf` | Numbers drawn into the cards; big score pop-ups | 40 and up |
-| `fonts/Outfit-Bold.ttf` | Titles 40-46, main button 34-44, buttons 28-30, names and scores 22-36 | 22-46 |
+| `fonts/Outfit-Bold.ttf` | Titles 40-46, main button 34-44, buttons 28-30, names 18-36, scores 19-40 | 22-46 |
 | `fonts/Outfit-Medium.ttf` | Explanations, column heads | 19-22 |
 
 Text on gold is Ink. Text on every other colour is Ivory. On a disabled button use Muted. Normal capitals, not ALL CAPS.
@@ -76,7 +76,7 @@ Everything is made at twice its size on the 1600x900 canvas, so it stays sharp i
 | `ui/turn_arrow.png` | Points at the active player. Turn it 180 degrees to point up |
 | `icons/*.png` | 96x96, ivory: sound, sound_off, music, music_off, settings, help, back, fullscreen, windowed, close, play, pause, plus, minus, check, person, computer, crown, last_round |
 | `effects/card_shadow.png` | Under every card |
-| `effects/card_glow.png`, `effects/card_glow_teal.png` | Gold: you can take this. Teal: you can put a card here |
+| `effects/card_glow.png`, `effects/card_glow_teal.png` | Gold: you can take this, or it is in your hand; the card is also raised 16 px. Teal: a card can go here; it stays flat and the glow pulses. Mark every legal place |
 | `effects/glow_soft.png`, `effects/rays.png`, `effects/sparkle.png` | Light behind the logo and trophy, twinkles |
 | `effects/beam_warm.png`, `effects/beam_violet.png` | Stage beams |
 | `effects/confetti_*.png` | Ten foil pieces, 16 to 32 px on screen |
@@ -89,6 +89,7 @@ Everything is made at twice its size on the 1600x900 canvas, so it stays sharp i
   (x - w/8, y - w/8), size 1.25w x 1.75w. Order: shadow, glow, card.
 - **Avatar.** The gold ring is 392/480 of the picture; its centre is at 50% across and 58% down. Ears and antlers stand out above.
 - **Player.** Name plate on top, board 2 px under it. Left to right: avatar, name, points showing now, total in the chip.
+  "Computer 6" fits at 20 px beside 62 px cards. Longer names shrink to 18, then end in "…".
 - **Card gap** is 8% of the card width, board padding 13%. A cleared column stays empty; nothing moves up.
 
 ## Places on the 1600x900 canvas
@@ -125,9 +126,9 @@ visible): see the table. This is a simulation, not a test with colour-blind play
 |---|---|---|---|---|
 | Difference | 47 | 21 | 28 | 31 |
 
-Text contrast: ivory on panels 15.8:1, gold on panels 9.6:1, ink on gold 10.6:1, muted on rows 7.1:1, ivory on violet buttons
-5.6:1. Ivory on berry is 3.9:1, enough only for large text: keep labels there at 26 px bold or more. The numbers were also
-looked at with cards only 45x68 in size.
+Text contrast, measured on the finished pieces: all text on panels, rows and name plates is 7:1 or better. Button labels are
+between 3.7:1 (ivory on a berry button under the mouse) and 10.9:1; that is enough only for large text, so keep button labels
+at 26 px bold or more. The numbers were also looked at with cards only 45x68 in size.
 
 ## Where it comes from, and licences
 

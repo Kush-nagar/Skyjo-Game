@@ -31,9 +31,24 @@ for kind in ("Normal", *pictures.SEEN):
     low = min(float(np.linalg.norm(a - b)) for i, a in enumerate(t) for b in t[i + 1:])
     print(f"{kind}: smallest difference between two card groups {low:.0f}")
     assert low > 15
-for what, a, b in (("ivory on lacquer", IVORY, "#1A1240"), ("gold on lacquer", "#F2B632", "#1A1240"), ("muted on row", "#B9AEE0", "#2A1C62"),
-                   ("ink on gold", INK, "#F2B632"), ("ivory on violet button", IVORY, "#6A3FE0"), ("ivory on berry button", IVORY, "#E22F62")):
-    print(f"{what}: {contrast(a, b):.1f}:1")
+
+
+def middle(name):
+    """The real colour in the middle of a finished piece."""
+    im = Image.open(FINAL / "ui" / f"{name}.png").convert("RGB")
+    c = im.crop((im.width // 2 - 20, im.height // 2 - 20, im.width // 2 + 20, im.height // 2 + 20)).resize((1, 1), Image.BOX)
+    return "#%02X%02X%02X" % c.getpixel((0, 0))
+
+
+GOLD, MUTED = "#F2B632", "#B9AEE0"
+pairs = [(IVORY, "message_bar", 4.5), (IVORY, "player_panel", 4.5), (GOLD, "dialog", 4.5), (GOLD, "score_chip", 4.5),
+         (MUTED, "player_panel", 4.5), (MUTED, "score_row", 4.5), (INK, "score_row_active", 4.5), (INK, "player_panel_active", 4.5)]
+for s in ("normal", "hover", "pressed"):    # button labels are large and bold: 3:1 is enough
+    pairs += [(INK, f"button_gold_{s}", 3), (IVORY, f"button_violet_{s}", 3), (IVORY, f"button_berry_{s}", 3)]
+for color, name, least in pairs:
+    c = contrast(color, middle(name))
+    print(f"{color} on {name}: {c:.1f}:1")
+    assert c >= least, name
 total = sum(f.stat().st_size for f in FINAL.rglob("*") if f.is_file())
 print(f"whole set: {total / 1e6:.1f} MB")
 assert total < 15e6

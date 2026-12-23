@@ -16,7 +16,8 @@ W, H = 1600, 900
 INK, IVORY, GOLD, MUTED = "#0E0A22", "#FBF3E2", "#F2B632", "#B9AEE0"
 STRETCH = json.loads((FINAL / "ui" / "pieces.json").read_text())["stretch"]
 AVATARS = ["fox", "owl", "tiger", "wolf", "lynx", "stag", "raven", "bear"]
-NAMES = ["You", "Mia", "Leo", "Nora", "Sam", "Ida", "Max", "Zoe"]
+NAMES = ["You", "Mia", "Leo", "Nora"]
+SEATS8 = ["Player 1", "Player 2"] + [f"Computer {i}" for i in range(1, 7)]    # the names the game uses
 
 pygame.init()
 screen = pygame.display.set_mode((W, H))
@@ -59,9 +60,12 @@ def piece(name, rect):
 def text(s, size, color, pos, anchor="center", weight="Bold", width=None):
     while True:
         f = _fonts.setdefault((size, weight), pygame.font.Font(FINAL / "fonts" / f"Outfit-{weight}.ttf", size))
-        if not width or f.size(s)[0] <= width or size <= 14:
+        if not width or f.size(s)[0] <= width:
             break
-        size -= 1
+        if size > 18:
+            size -= 1
+        else:    # never smaller than 18: shorten instead
+            s = s.rstrip("…")[:-1] + "…"
     im = f.render(s, True, color)
     screen.blit(im, im.get_rect(**{anchor: pos}))
 
@@ -69,7 +73,7 @@ def text(s, size, color, pos, anchor="center", weight="Bold", width=None):
 def button(label, rect, color="violet", state="normal", size=30):
     piece(f"button_{color}_{state}", rect)
     x, y, w, h = rect
-    text(label, size, INK if color == "gold" and state != "disabled" else IVORY, (x + w / 2, y + h / 2 - 2))
+    text(label, size, MUTED if state == "disabled" else INK if color == "gold" else IVORY, (x + w / 2, y + h / 2 - 2))
 
 
 def icon_button(icon, cx, cy, d=56, state="normal"):
@@ -92,7 +96,7 @@ def avatar(i, cx, cy, ring):
     image(f"avatars/{AVATARS[i]}.png", (cx - s / 2, cy - s * 278 / 480, s, s))
 
 
-def seat(i, cx, top, w, grid, now, total, active=False):
+def seat(i, name, cx, top, w, grid, now, total, active=False, glow=None):
     """Name plate and board of one player. Returns the board's rectangle."""
     gap, pad = round(w * 0.08), round(w * 0.13)
     bw, bh = 4 * w + 3 * gap + 2 * pad, round(3 * w * 1.5) + 2 * gap + 2 * pad
@@ -100,13 +104,13 @@ def seat(i, cx, top, w, grid, now, total, active=False):
     piece("board_active" if active else "board", (x, top + plate - 2, bw, bh))
     piece("player_panel_active" if active else "player_panel", (x, top, bw, plate))
     avatar(i, x + 28, top + plate / 2, 54)
-    text(NAMES[i], 25, INK if active else IVORY, (x + 64, top + plate / 2), "midleft", width=bw - 210)
-    text(f"+{now}" if now >= 0 else str(now), 22, INK if active else MUTED, (x + bw - 76, top + plate / 2), "midright")
-    piece("score_chip", (x + bw - 66, top + 6, 58, plate - 12))
-    text(str(total), 23, GOLD, (x + bw - 37, top + plate / 2))
+    text(name, 25, INK if active else IVORY, (x + 60, top + plate / 2), "midleft", width=bw - 162)
+    text(f"+{now}" if now >= 0 else str(now), 19, INK if active else MUTED, (x + bw - 59, top + plate / 2), "midright")
+    piece("score_chip", (x + bw - 55, top + 6, 49, plate - 12))
+    text(str(total), 22, GOLD, (x + bw - 30.5, top + plate / 2))
     for k, v in enumerate(grid):
         if v != "gone":
-            card(v, x + pad + k % 4 * (w + gap), top + plate - 2 + pad + k // 4 * (w * 1.5 + gap), w)
+            card(v, x + pad + k % 4 * (w + gap), top + plate - 2 + pad + k // 4 * (w * 1.5 + gap), w, glow)
     return pygame.Rect(x, top, bw, plate - 2 + bh)
 
 
@@ -156,8 +160,8 @@ def table4():
     g, now = grids(4, 11)
     totals = [23, 41, 18, 36]
     for i, cx in ((1, 330), (2, 800), (3, 1270)):
-        seat(i, cx, 18, 62, g[i], now[i], totals[i])
-    seat(0, 800, 404, 88, g[0], now[0], totals[0], True)
+        seat(i, NAMES[i], cx, 18, 62, g[i], now[i], totals[i])
+    seat(0, NAMES[0], 800, 404, 88, g[0], now[0], totals[0], True, "card_glow_teal")
     image("ui/turn_arrow.png", (780, 366, 40, 37))
     message("You drew a 7", "Swap it for one of your cards, or discard it", (62, 410, 484, 92))
     for x, label, v, glow in ((62, "Draw", None, None), (400, "Discard", 4, "card_glow_teal"), (231, "In hand", 7, "card_glow")):
@@ -184,10 +188,10 @@ def table8():
     background("table")
     g, now = grids(8, 5)
     totals = [23, 41, 18, 36, 52, 9, 67, 30]
-    seats = [seat(i, 206 + (i % 4) * 396, 16 if i < 4 else 532, 62, g[i], now[i], totals[i], i == 5) for i in range(8)]
+    seats = [seat(i, SEATS8[i], 206 + (i % 4) * 396, 16 if i < 4 else 532, 62, g[i], now[i], totals[i], i == 5) for i in range(8)]
     middle = pygame.Rect(0, 366, W, 156)
     assert not any(s.colliderect(middle) for s in seats), "the middle band covers a seat"
-    message("Ida's turn", "Ida took a 3 from the discard pile", (62, 398, 480, 92))
+    message("Computer 4's turn", "Computer 4 took a 3 from the discard pile", (62, 398, 480, 92))
     for x, label, v in ((640, "Draw", None), (864, "Discard", 9)):    # a drawn card goes between them, at 752
         card(v, x, 369, 98)
     text("Draw", 22, IVORY, (628, 444), "midright")
