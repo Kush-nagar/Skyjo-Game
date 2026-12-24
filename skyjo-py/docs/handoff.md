@@ -8,7 +8,7 @@ Written 2026-12-23 for whoever continues this, person or AI session. Read this f
 
 **The whole game is built (2026-12-23):** main menu, player setup, how to play, settings, credits, the table for 2 to 8
 players, round results, winner, pause; animations, music and effects. It is on local `main`, not pushed. The Java version
-(`src/`, `bin/`, the jars) is left as it was. Next: the user plays it and reports; after that a Windows .exe (see the end).
+(`src/`, `bin/`) is code only: its card photos and the jars were removed on 2026-12-23, so it no longer runs. Next: the user plays it and reports; after that a Windows .exe (see the end).
 
 ## Run and test
 

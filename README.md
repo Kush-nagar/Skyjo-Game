@@ -150,11 +150,11 @@ uv run --project skyjo-py python -m unittest discover -s skyjo-py/tests -t skyjo
 | `skyjo-py/docs/` | Rules, computer strategy, design notes and screenshots |
 | `skyjo-py/assets/` | Pictures, fonts, music and sounds |
 | `docs/images/` | Pictures for this page |
-| `src/`, `bin/`, `*.jar` | The older Java version |
+| `src/`, `bin/` | The older Java version, code only |
 
 ## The older Java version
 
-Before the Python version there was a simpler one in Java, from 2024. It is for 2 to 5 people at one computer and has no computer players. It is kept as it was. It doesn't follow all the rules above: for example, a tie doesn't double the score. With Java 17 or newer installed, `java -jar Skyjo-Kush.jar` starts it.
+Before the Python version there was a simpler one in Java, from 2024. It is for 2 to 5 people at one computer and has no computer players. It doesn't follow all the rules above: for example, a tie doesn't double the score. Its code is kept for reference, but it no longer runs as it is, because its card pictures were removed.
 
 ## Credits
 
